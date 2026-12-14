@@ -1286,7 +1286,10 @@
         TEMP_CALIENTE_C: 30.0,
         HUM_VAPOR_PCT: 65.0,
         CLEAR_MIN: 30,
+        CLEAR_MIN_AZUL: 10,
         MARGEN_COLOR: 0.06,
+        MARGEN_AZUL: 0.02,
+        LIMITE_ROJO_EN_AZUL: 0.30,
         GARRA_ABIERTA: 20,
         GARRA_CERRADA: 55,
         EMPUJE_RETRAIDO: 0,
@@ -1730,13 +1733,13 @@
           updateCountersUI();
           addHistoryRow(origen, 'ALARMA DERRAME', 0);
           return;
-        }
-
-        // 2. Validación de color real (c >= 30 y MARGEN_COLOR >= 0.06)
+        // 2. Validación de color real (Rojo / Verde / Azul con soporte para Azul oscuro)
         const c = state.rgbc[3] || 0;
         const esRojo  = (c >= CFG.CLEAR_MIN) && ((state.rNorm - state.gNorm) >= CFG.MARGEN_COLOR) && ((state.rNorm - state.bNorm) >= CFG.MARGEN_COLOR);
         const esVerde = (c >= CFG.CLEAR_MIN) && ((state.gNorm - state.rNorm) >= CFG.MARGEN_COLOR) && ((state.gNorm - state.bNorm) >= CFG.MARGEN_COLOR);
-        const esAzul  = (c >= CFG.CLEAR_MIN) && ((state.bNorm - state.rNorm) >= CFG.MARGEN_COLOR) && ((state.bNorm - state.gNorm) >= CFG.MARGEN_COLOR);
+        const esAzulNormal = (c >= CFG.CLEAR_MIN_AZUL) && ((state.bNorm - state.rNorm) >= CFG.MARGEN_AZUL) && ((state.bNorm - state.gNorm) >= CFG.MARGEN_AZUL);
+        const esAzulOscuro = (c >= CFG.CLEAR_MIN_AZUL) && (state.rNorm < CFG.LIMITE_ROJO_EN_AZUL) && (state.bNorm >= (state.gNorm - 0.02)) && ((state.bNorm - state.rNorm) >= 0.05);
+        const esAzul  = !esRojo && !esVerde && (esAzulNormal || esAzulOscuro);
 
         if (!esRojo && !esVerde && !esAzul) {
           // Si viene por USB, esperamos la línea explícita o lo disparamos aquí si no llegó
