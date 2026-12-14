@@ -1,0 +1,2038 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estación SCARA — HMI Unidireccional &amp; Gemelo Digital | Dillan Aldás (ESPE)</title>
+  <style>
+    /* ============================================================
+       SISTEMA DE DISEÑO SCADA / HMI INDUSTRIAL (CSS3 PURO)
+       100% autocontenido — Sin dependencias externas ni CDNs
+       ============================================================ */
+    :root {
+      --bg-body: #0b1120;
+      --bg-card: #111a2e;
+      --bg-sub: #080e1c;
+      --border: #1e2d4a;
+      --border-light: #334155;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --sky: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --fuchsia: #d946ef;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* ==================== ENCABEZADO SUPERIOR ==================== */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 17, 32, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--sky);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+    }
+
+    .brand p {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .header-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .clock-pill {
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .badge-rx {
+      background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .badge-demo {
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      border-color: rgba(148, 163, 184, 0.35);
+    }
+    .badge-demo .badge-dot { background: #94a3b8; }
+
+    .badge-live {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+    .badge-live .badge-dot {
+      background: var(--emerald);
+      animation: pulseDot 1.2s infinite;
+    }
+
+    .fsm-espera      { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.4); }
+    .fsm-sensado     { background: rgba(59, 130, 246, 0.16); color: #93c5fd; border-color: rgba(59, 130, 246, 0.45); }
+    .fsm-clasif      { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.45); }
+    .fsm-alarma      { background: rgba(239, 68, 68, 0.22);  color: #fca5a5; border-color: var(--red); animation: alarmPulse 0.75s infinite; }
+    .fsm-frio        { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border-color: rgba(245, 158, 11, 0.5); }
+    .fsm-color-err   { background: rgba(217, 70, 239, 0.18); color: #f0abfc; border-color: rgba(217, 70, 239, 0.5); }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; box-shadow: 0 0 8px var(--emerald); }
+      50% { transform: scale(1.25); opacity: 0.55; box-shadow: 0 0 2px var(--emerald); }
+    }
+
+    @keyframes alarmPulse {
+      0%, 100% { opacity: 1; box-shadow: 0 0 14px rgba(239, 68, 68, 0.65); }
+      50% { opacity: 0.5; box-shadow: 0 0 4px rgba(239, 68, 68, 0.2); }
+    }
+
+    /* Botones */
+    button { font-family: inherit; cursor: pointer; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid var(--border-light);
+      background: #1e293b;
+      color: var(--text-main);
+      transition: transform 0.1s ease, background 0.15s ease, opacity 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { background: #334155; }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--sky);
+      color: #082f49;
+      border-color: var(--sky);
+    }
+    .btn-primary:hover:not(:disabled) { background: #7dd3fc; }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.5);
+    }
+    .btn-danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.3); }
+
+    .btn-success {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+    .btn-success:hover:not(:disabled) { background: rgba(16, 185, 129, 0.3); }
+
+    /* Barra de alertas */
+    .notice-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.77rem;
+      margin-bottom: 10px;
+      border: 1px solid;
+    }
+    .notice-bar.show { display: flex; }
+    .notice-info  { background: rgba(56, 189, 248, 0.11); border-color: rgba(56, 189, 248, 0.35); color: #bae6fd; }
+    .notice-error { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.5); color: #fecaca; }
+
+    /* Pestañas (3 pestañas limpias) */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+    }
+    .tab-btn {
+      padding: 8px 15px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: #ffffff; }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+
+    /* ==================== LAYOUT PRINCIPAL ==================== */
+    main { flex: 1; padding: 18px 0 34px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .grid-top {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 1024px) {
+      .grid-top { grid-template-columns: 5fr 7fr; }
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-top: 16px;
+    }
+    @media (min-width: 640px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .grid-4 { grid-template-columns: repeat(4, 1fr); } }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    @media (min-width: 960px) { .grid-2 { grid-template-columns: repeat(2, 1fr); } }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 768px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #ffffff;
+    }
+
+    .card-sub { font-size: 0.72rem; color: var(--text-muted); }
+
+    /* ==================== PANEL LCD + LED RGB + BUZZER ==================== */
+    .lcd-bezel {
+      background: #060b16;
+      border: 2px solid #334155;
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .lcd-screen {
+      background: linear-gradient(180deg, #103d56 0%, #092638 100%);
+      border: 2px solid #1e293b;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 1.08rem;
+      line-height: 1.5;
+      color: #bae6fd;
+      text-shadow: 0 0 8px rgba(56, 189, 248, 0.85);
+      letter-spacing: 0.1em;
+      box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.25);
+      overflow-x: auto;
+    }
+    .lcd-line { white-space: pre; }
+
+    .hmi-indicators {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .ind-box {
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rgb-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid #475569;
+      flex-shrink: 0;
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+
+    .buzzer-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #1e293b;
+      border: 1px solid #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #64748b;
+      flex-shrink: 0;
+    }
+    .buzzer-dot.active {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: var(--red);
+      color: #fca5a5;
+      animation: alarmPulse 0.7s infinite;
+    }
+
+    .diag-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* ==================== GEMELO DIGITAL SVG & 7 PASOS ==================== */
+    .svg-box {
+      background: #060a14;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      overflow: hidden;
+    }
+    .svg-box svg { width: 100%; height: auto; display: block; user-select: none; }
+
+    .servo-angles {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .angle-box {
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.75rem;
+    }
+
+    /* Rastreador visual de 7 pasos */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    @media (max-width: 720px) {
+      .steps-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .step-item {
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 7px;
+      font-size: 0.66rem;
+      color: var(--text-dim);
+      transition: all 0.2s ease;
+    }
+    .step-item .step-num {
+      font-weight: 800;
+      font-family: var(--font-mono);
+      display: block;
+      margin-bottom: 2px;
+    }
+    .step-item.done {
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.08);
+    }
+    .step-item.active {
+      border-color: var(--sky);
+      color: #ffffff;
+      background: rgba(56, 189, 248, 0.18);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
+    }
+    .step-item.frozen {
+      border-color: var(--red);
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.18);
+    }
+
+    /* ==================== SENSORES ==================== */
+    .metric-val { font-size: 1.35rem; font-weight: 800; color: #ffffff; }
+    .metric-unit { font-size: 0.74rem; color: var(--text-muted); font-weight: 500; }
+
+    .tank-wrap { display: flex; align-items: flex-end; gap: 12px; }
+    .tank {
+      position: relative;
+      width: 50px;
+      height: 102px;
+      border: 2px solid #475569;
+      border-radius: 4px 4px 10px 10px;
+      background: var(--bg-sub);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .tank-fill {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(56, 189, 248, 0.78);
+      transition: height 0.3s ease, background 0.3s ease;
+    }
+    .tank-mark-max  { position: absolute; left: 0; right: 0; bottom: 78.9%; border-top: 2px dashed var(--red); }
+    .tank-mark-warn { position: absolute; left: 0; right: 0; bottom: 69.1%; border-top: 1px dashed var(--amber); }
+
+    .bar-track {
+      position: relative;
+      width: 100%;
+      height: 10px;
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill { height: 100%; transition: width 0.25s ease; }
+
+    .status-chip {
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-sub);
+    }
+
+    .rgb-row { display: flex; align-items: center; gap: 8px; font-size: 0.72rem; }
+    .rgb-row .bar-track { height: 7px; flex: 1; }
+
+    /* ==================== PRESETS LOCALES (BLOQUEABLES EN VIVO) ==================== */
+    .lock-banner {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #a7f3d0;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+    .lock-banner.show { display: flex; }
+
+    .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 9px;
+    }
+    .preset-btn {
+      text-align: left;
+      padding: 10px 11px;
+      border-radius: 10px;
+      background: var(--bg-sub);
+      border: 1px solid var(--border-light);
+      color: var(--text-main);
+      transition: background 0.15s, transform 0.1s, opacity 0.15s;
+    }
+    .preset-btn:hover:not(:disabled) { background: #1e293b; }
+    .preset-btn:active:not(:disabled) { transform: scale(0.97); }
+    .preset-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .preset-title { font-size: 0.76rem; font-weight: 700; }
+    .preset-meta { font-size: 0.67rem; color: var(--text-muted); margin-top: 2px; font-family: var(--font-mono); }
+
+    /* ==================== HISTORIAL & CONSOLA ==================== */
+    .counters-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 640px) { .counters-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .cnt-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+    .cnt-lbl { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
+    .cnt-val { font-size: 1.55rem; font-weight: 800; color: #ffffff; margin-top: 4px; }
+
+    .console-box {
+      height: 185px;
+      overflow-y: auto;
+      background: #060a14;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      line-height: 1.55;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-sub);
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.74rem; text-align: left; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th {
+      color: var(--text-muted);
+      font-weight: 700;
+      background: #0f172a;
+      font-size: 0.69rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* Enlaces NFC */
+    .doc-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      color: var(--text-main);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .doc-link:hover { border-color: var(--sky); background: rgba(56, 189, 248, 0.08); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 16px;
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      background: rgba(8, 14, 28, 0.75);
+    }
+
+    .footer-quick-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .quick-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 0.72rem;
+      font-weight: 700;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+    }
+    .quick-pill:hover {
+      border-color: var(--sky);
+      background: rgba(56, 189, 248, 0.14);
+      color: #ffffff;
+    }
+    .quick-pill:active { transform: scale(0.97); }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== ENCABEZADO INDUSTRIAL ==================== -->
+  <header>
+    <div class="container">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="17" r="3"></circle>
+              <path d="M12 14V7l6-3"></path>
+              <circle cx="18" cy="4" r="2"></circle>
+              <path d="M4 20h16"></path>
+            </svg>
+          </div>
+          <div>
+            <h1>ESTACIÓN CLASIFICADORA SCARA — HMI &amp; GEMELO DIGITAL</h1>
+            <p>Dillan Aldás &bull; Ingeniería Mecatrónica (ESPE) &bull; Arduino UNO R3</p>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <span class="badge badge-rx">UNIDIRECCIONAL &middot; SOLO LECTURA</span>
+          <span id="connBadge" class="badge badge-demo">
+            <span class="badge-dot"></span>
+            <span id="connText">MODO DEMO / FICHA NFC (LOCAL)</span>
+          </span>
+          <span id="liveClock" class="clock-pill mono">00:00:00</span>
+
+          <button id="btnConnectUsb" type="button" class="btn btn-primary">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 2v6m0 0l3-3m-3 3L9 5"></path>
+              <rect x="6" y="10" width="12" height="10" rx="2"></rect>
+              <path d="M10 15h4"></path>
+            </svg>
+            <span id="btnConnectText">Conectar Arduino USB</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de avisos / errores USB -->
+      <div id="noticeBar" class="notice-bar notice-info" role="status">
+        <span id="noticeMsg"></span>
+        <button id="btnCloseNotice" type="button" class="btn" style="padding: 3px 9px; font-size: 0.7rem;">Cerrar</button>
+      </div>
+
+      <!-- 3 Pestañas limpias -->
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="monitor">Monitor en Vivo &amp; Gemelo</button>
+        <button class="tab-btn" data-tab="history">Historial &amp; Consola Serial</button>
+        <button class="tab-btn" data-tab="specs">Ficha Técnica &amp; Placa NFC</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+  <main class="container">
+
+    <!-- ==================== PESTAÑA 1: MONITOR EN VIVO & GEMELO ==================== -->
+    <section id="tab-monitor" class="tab-panel active">
+      <div class="grid-top">
+
+        <!-- Columna Izquierda: LCD 16x2 + RGB + Buzzer + Estado FSM -->
+        <div class="card" style="justify-content: space-between;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Panel Frontal Virtual (45°)</div>
+              <div class="card-sub">Réplica fiel LCD 16×2 I2C (0x27) y señalización HMI</div>
+            </div>
+            <span id="fsmBadge" class="badge fsm-espera">
+              <span class="badge-dot" style="background: var(--emerald);"></span>
+              <span id="fsmText">ESPERA</span>
+            </span>
+          </div>
+
+          <div class="lcd-bezel">
+            <div class="lcd-screen">
+              <div id="lcdLine1" class="lcd-line">ESTACION SCARA  </div>
+              <div id="lcdLine2" class="lcd-line">Pulse INICIO... </div>
+            </div>
+          </div>
+
+          <div class="hmi-indicators">
+            <div class="ind-box">
+              <div id="rgbLed" class="rgb-dot" style="background: #10b981; box-shadow: 0 0 14px #10b981;"></div>
+              <div style="min-width: 0;">
+                <div style="font-size: 0.68rem; color: var(--text-muted); font-weight: 700;">LED RGB (D3/5/6)</div>
+                <div id="rgbLabel" class="mono" style="font-size: 0.73rem; font-weight: 700; color: #6ee7b7;">VERDE (ESPERA)</div>
+              </div>
+            </div>
+            <div class="ind-box">
+              <div id="buzzerDot" class="buzzer-dot">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                </svg>
+              </div>
+              <div style="min-width: 0;">
+                <div style="font-size: 0.68rem; color: var(--text-muted); font-weight: 700;">BUZZER (D7)</div>
+                <div id="buzzerLabel" class="mono" style="font-size: 0.73rem; font-weight: 700; color: var(--text-muted);">OFF</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="diag-strip mono">
+            <span>TCS34725 (0x29): <strong id="tcsIdVal" style="color: var(--sky);">—</strong></span>
+            <span>Velocidad RX: <strong style="color: var(--emerald);">9600 baud</strong></span>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Gemelo Digital SVG + 7 Pasos + Ángulos -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Gemelo Digital SCARA 2D — Vista Superior</div>
+              <div class="card-sub">Sincronizado con VEL_BASE=35ms/° &bull; VEL_GARRA=28ms/° &bull; VEL_EMPUJE=18ms/°</div>
+            </div>
+            <span id="stepStatusPill" class="mono" style="font-size: 0.72rem; color: var(--sky);">Reposo en 0° ORIGEN</span>
+          </div>
+
+          <div class="svg-box">
+            <svg viewBox="0 0 540 300" aria-label="Gemelo Digital Estación SCARA">
+              <defs>
+                <radialGradient id="trackGrad" cx="50%" cy="80%" r="75%">
+                  <stop offset="0%" stop-color="#1e293b" stop-opacity="0.45" />
+                  <stop offset="100%" stop-color="#020617" stop-opacity="0.98" />
+                </radialGradient>
+              </defs>
+
+              <!-- Base acrílica negra -->
+              <rect x="14" y="12" width="512" height="276" rx="14" fill="url(#trackGrad)" stroke="#334155" stroke-width="2" />
+
+              <!-- Arcos grabados -->
+              <path d="M 400 236 A 140 140 0 0 0 120 236" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="5 5" opacity="0.6" />
+              <path d="M 442 236 A 182 182 0 0 0 78 236" fill="none" stroke="#38bdf8" stroke-width="1" stroke-dasharray="3 6" opacity="0.28" />
+
+              <!-- Líneas radiales -->
+              <line x1="260" y1="236" x2="425" y2="236" stroke="#475569" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="260" y1="236" x2="351" y2="79" stroke="#ef4444" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.65" />
+              <line x1="260" y1="236" x2="169" y2="79" stroke="#10b981" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.65" />
+              <line x1="260" y1="236" x2="82" y2="236" stroke="#38bdf8" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.65" />
+
+              <!-- Bahía 60° ROJO -->
+              <circle cx="350" cy="80" r="24" fill="#ef4444" fill-opacity="0.12" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4 3" />
+              <text x="350" y="47" text-anchor="middle" fill="#fca5a5" font-size="10" font-weight="700" font-family="monospace">60° ROJO</text>
+
+              <!-- Bahía 120° VERDE -->
+              <circle cx="170" cy="80" r="24" fill="#10b981" fill-opacity="0.12" stroke="#10b981" stroke-width="1.5" stroke-dasharray="4 3" />
+              <text x="170" y="47" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="700" font-family="monospace">120° VERDE</text>
+
+              <!-- Bahía 180° AZUL -->
+              <circle cx="80" cy="236" r="24" fill="#38bdf8" fill-opacity="0.12" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3" />
+              <text x="80" y="203" text-anchor="middle" fill="#7dd3fc" font-size="10" font-weight="700" font-family="monospace">180° AZUL</text>
+
+              <!-- 0° ORIGEN (LM35) -->
+              <circle cx="400" cy="236" r="22" fill="#0f172a" stroke="#64748b" stroke-width="1.5" />
+              <rect x="395" y="231" width="10" height="10" rx="2" fill="#f59e0b" stroke="#fde68a" stroke-width="1" />
+              <text x="400" y="272" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="700" font-family="monospace">0° ORIGEN</text>
+
+              <!-- Torre de Sensores -->
+              <rect x="454" y="212" width="44" height="48" rx="6" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5" />
+              <rect x="434" y="225" width="22" height="22" rx="4" fill="#334155" stroke="#64748b" stroke-width="1" />
+              <circle cx="476" cy="236" r="7" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" />
+              <text x="476" y="272" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-weight="700" font-family="monospace">TORRE</text>
+
+              <!-- Servo Base MG996R -->
+              <rect x="228" y="222" width="46" height="28" rx="4" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
+              <text x="251" y="269" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="monospace">MG996R (D9)</text>
+
+              <!-- Vaso de líquido -->
+              <g id="svgCup" transform="translate(400, 236)">
+                <circle cx="0" cy="0" r="19" fill="#0f172a" stroke="#cbd5e1" stroke-width="2" />
+                <circle id="svgCupLiquid" cx="0" cy="0" r="14" fill="#ef4444" fill-opacity="0.88" />
+                <circle cx="-4" cy="-4" r="3.2" fill="#ffffff" fill-opacity="0.28" />
+              </g>
+
+              <!-- Brazo SCARA Articulado -->
+              <g id="svgArm" transform="translate(260, 236) rotate(0)">
+                <path d="M -14 -14 L 104 -14 L 118 -20 L 118 20 L 104 14 L -14 14 Z" fill="#334155" stroke="#94a3b8" stroke-width="1.5" />
+                <circle cx="0" cy="0" r="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
+                <!-- Empujador SG90 #2 -->
+                <g id="svgPusher" transform="translate(0, 0)">
+                  <rect x="92" y="-3.5" width="32" height="7" rx="2" fill="#f59e0b" />
+                  <rect x="122" y="-10" width="5" height="20" rx="2" fill="#fbbf24" />
+                </g>
+                <!-- Garra SG90 #1 -->
+                <g id="svgJawTop" transform="translate(116, -15) rotate(-26)">
+                  <path d="M 0 0 L 26 -6 L 38 6 L 32 10 L 22 2 L 0 5 Z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1" />
+                </g>
+                <g id="svgJawBot" transform="translate(116, 15) rotate(26)">
+                  <path d="M 0 0 L 26 6 L 38 -6 L 32 -10 L 22 -2 L 0 -5 Z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1" />
+                </g>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Ángulos actuales de los 3 servos -->
+          <div class="servo-angles mono">
+            <div class="angle-box">
+              <span style="color: var(--text-muted);">BASE (D9)</span>
+              <strong id="angBaseVal" style="color: var(--sky);">0°</strong>
+            </div>
+            <div class="angle-box">
+              <span style="color: var(--text-muted);">GARRA (D10)</span>
+              <strong id="angGarraVal" style="color: var(--emerald);">20°</strong>
+            </div>
+            <div class="angle-box">
+              <span style="color: var(--text-muted);">EMPUJE (D11)</span>
+              <strong id="angEmpujeVal" style="color: var(--amber);">0°</strong>
+            </div>
+          </div>
+
+          <!-- Rastreador visual de 7 pasos -->
+          <div class="steps-grid" id="stepsTracker">
+            <div class="step-item" data-step="1"><span class="step-num">1. GARRA</span>Cierra 55°</div>
+            <div class="step-item" data-step="2"><span class="step-num">2. BASE</span>Va al lote</div>
+            <div class="step-item" data-step="3"><span class="step-num">3. GARRA</span>Abre 20°</div>
+            <div class="step-item" data-step="4"><span class="step-num">4. EMPUJE</span>0→180→0°</div>
+            <div class="step-item" data-step="5"><span class="step-num">5. GARRA</span>Cierra 55°</div>
+            <div class="step-item" data-step="6"><span class="step-num">6. BASE</span>Vuelve 0°</div>
+            <div class="step-item" data-step="7"><span class="step-num">7. GARRA</span>Abre en 0°</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Tarjetas de Sensores -->
+      <div class="grid-4">
+        <!-- 1. HC-SR04 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title" style="color: var(--sky);">HC-SR04 (D4/D8)</div>
+              <div class="card-sub">Nivel Ultrasónico (Z=15.2 cm)</div>
+            </div>
+            <div class="metric-val mono"><span id="valNivel">8.5</span> <span class="metric-unit">cm</span></div>
+          </div>
+          <div class="tank-wrap">
+            <div class="tank">
+              <div id="tankFill" class="tank-fill" style="height: 56%;"></div>
+              <div class="tank-mark-max" title="Paro Derrame 12.0 cm"></div>
+              <div class="tank-mark-warn" title="Alerta 10.5 cm"></div>
+            </div>
+            <div class="mono" style="font-size: 0.71rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 6px;">
+              <div><span style="color: var(--red);">●</span> Derrame: &ge; 12.0 cm</div>
+              <div><span style="color: var(--amber);">●</span> Alerta: &ge; 10.5 cm</div>
+              <div id="levelStatus" style="color: var(--emerald); font-weight: 700; margin-top: 3px;">Nivel Seguro</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. LM35 -->
+        <div class="card" style="justify-content: space-between;">
+          <div class="card-header">
+            <div>
+              <div class="card-title" style="color: var(--amber);">LM35 (A0)</div>
+              <div class="card-sub">Temperatura Base (0° Origen)</div>
+            </div>
+            <div class="metric-val mono"><span id="valTemp">32.4</span> <span class="metric-unit">°C</span></div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <div class="bar-track">
+              <div id="tempBar" class="bar-fill" style="width: 40%; background: linear-gradient(90deg, #38bdf8, #f59e0b, #ef4444);"></div>
+            </div>
+            <div class="mono" style="display: flex; justify-content: space-between; font-size: 0.68rem; color: var(--text-dim);">
+              <span>0°C</span>
+              <span style="color: var(--amber);">Umbral 30.0°C</span>
+              <span>80°C</span>
+            </div>
+          </div>
+          <div id="tempChip" class="status-chip" style="color: #6ee7b7; border-color: rgba(16,185,129,0.35);">
+            T &ge; 30.0 °C: CUMPLE
+          </div>
+        </div>
+
+        <!-- 3. DHT11 -->
+        <div class="card" style="justify-content: space-between;">
+          <div class="card-header">
+            <div>
+              <div class="card-title" style="color: var(--emerald);">DHT11 (D12)</div>
+              <div class="card-sub">Humedad / Vapor (Z=110 mm)</div>
+            </div>
+            <div class="metric-val mono"><span id="valHum">70</span> <span class="metric-unit">%</span></div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <div class="bar-track">
+              <div id="humBar" class="bar-fill" style="width: 70%; background: var(--emerald);"></div>
+            </div>
+            <div class="mono" style="display: flex; justify-content: space-between; font-size: 0.68rem; color: var(--text-dim);">
+              <span>20%</span>
+              <span style="color: var(--emerald);">Umbral 65%</span>
+              <span>100%</span>
+            </div>
+          </div>
+          <div id="conjChip" class="status-chip" style="color: #6ee7b7; border-color: rgba(16,185,129,0.35);">
+            Rojo (T&ge;30 &amp;&amp; HR&ge;65): OK
+          </div>
+        </div>
+
+        <!-- 4. TCS34725 -->
+        <div class="card" style="justify-content: space-between;">
+          <div class="card-header">
+            <div>
+              <div class="card-title" style="color: #c084fc;">TCS34725 (0x29)</div>
+              <div class="card-sub">Color I2C (3.3V &bull; Margen 0.06)</div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 7px;">
+              <span id="colorSwatch" style="width: 18px; height: 18px; border-radius: 5px; background: #ef4444; border: 1px solid #475569;"></span>
+              <span id="valColorName" class="mono" style="font-size: 0.82rem; font-weight: 800; color: #fca5a5;">ROJO</span>
+            </div>
+          </div>
+
+          <div class="mono" style="display: flex; flex-direction: column; gap: 5px;">
+            <div class="rgb-row">
+              <span style="width: 38px; color: #f87171;">rNorm</span>
+              <div class="bar-track"><div id="barR" class="bar-fill" style="width: 67%; background: #ef4444;"></div></div>
+              <span id="txtR" style="width: 32px; text-align: right;">0.67</span>
+            </div>
+            <div class="rgb-row">
+              <span style="width: 38px; color: #34d399;">gNorm</span>
+              <div class="bar-track"><div id="barG" class="bar-fill" style="width: 17%; background: #10b981;"></div></div>
+              <span id="txtG" style="width: 32px; text-align: right;">0.17</span>
+            </div>
+            <div class="rgb-row">
+              <span style="width: 38px; color: #38bdf8;">bNorm</span>
+              <div class="bar-track"><div id="barB" class="bar-fill" style="width: 14%; background: #38bdf8;"></div></div>
+              <span id="txtB" style="width: 32px; text-align: right;">0.14</span>
+            </div>
+          </div>
+          <div id="rawRgbcTxt" class="mono" style="font-size: 0.69rem; color: var(--text-dim);">RGBC: 1200, 300, 250, 1800</div>
+        </div>
+      </div>
+
+      <!-- Panel de Presets de Prueba Local (Bloqueado cuando USB está conectado) -->
+      <div class="card" style="margin-top: 16px;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Simulador de Pruebas Locales (Modo Demo / NFC)</div>
+            <div class="card-sub">Solo para demostración local en navegador; nunca envía datos al Arduino.</div>
+          </div>
+        </div>
+
+        <div id="usbLockBanner" class="lock-banner">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink:0;">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>Estación física al mando — Modo observación unidireccional: ningún clic en este HMI envía comandos al Arduino.</span>
+        </div>
+
+        <div class="presets-grid" id="localPresetsGrid">
+          <button class="preset-btn" data-preset="rojo_ok" style="border-color: rgba(239,68,68,0.45);">
+            <div class="preset-title" style="color: #fca5a5;">Rojo OK (60°)</div>
+            <div class="preset-meta">8.5 cm | 32°C | 72%</div>
+          </button>
+          <button class="preset-btn" data-preset="rojo_frio" style="border-color: rgba(245,158,11,0.45);">
+            <div class="preset-title" style="color: #fcd34d;">Rojo Frío (Bloqueo)</div>
+            <div class="preset-meta">8.0 cm | 24°C | 50%</div>
+          </button>
+          <button class="preset-btn" data-preset="verde" style="border-color: rgba(16,185,129,0.45);">
+            <div class="preset-title" style="color: #6ee7b7;">Verde (120°)</div>
+            <div class="preset-meta">8.0 cm | 24°C | 52%</div>
+          </button>
+          <button class="preset-btn" data-preset="azul" style="border-color: rgba(56,189,248,0.45);">
+            <div class="preset-title" style="color: #7dd3fc;">Azul (180°)</div>
+            <div class="preset-meta">7.5 cm | 22°C | 48%</div>
+          </button>
+          <button class="preset-btn" data-preset="color_err" style="border-color: rgba(217,70,239,0.5);">
+            <div class="preset-title" style="color: #f0abfc;">Color Incorrecto</div>
+            <div class="preset-meta">Transparente / Amarillo</div>
+          </button>
+          <button class="preset-btn" data-preset="nivel_alerta" style="border-color: rgba(245,158,11,0.45);">
+            <div class="preset-title" style="color: #fcd34d;">Nivel Alerta (11.2 cm)</div>
+            <div class="preset-meta">Aviso Naranja + Verde</div>
+          </button>
+          <button class="preset-btn" data-preset="derrame" style="border-color: var(--red);">
+            <div class="preset-title" style="color: #f87171;">Alarma Derrame (12.6 cm)</div>
+            <div class="preset-meta">Paro 100% + Sirena</div>
+          </button>
+          <button class="preset-btn" data-preset="paro_manual" style="border-color: var(--red); background: rgba(239,68,68,0.1);">
+            <div class="preset-title" style="color: #fca5a5;">Paro Manual (STOP)</div>
+            <div class="preset-meta">Congela servos al instante</div>
+          </button>
+          <button class="preset-btn" data-preset="rearme" style="border-color: rgba(16,185,129,0.5); background: rgba(16,185,129,0.08);">
+            <div class="preset-title" style="color: #6ee7b7;">Rearme a 0°</div>
+            <div class="preset-meta">Retorno suave / Limpiar</div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PESTAÑA 2: HISTORIAL & CONSOLA SERIAL ==================== -->
+    <section id="tab-history" class="tab-panel">
+      <div class="counters-grid">
+        <div class="cnt-box">
+          <div class="cnt-lbl">Total Eventos</div>
+          <div id="cntTotal" class="cnt-val mono">0</div>
+        </div>
+        <div class="cnt-box" style="border-color: rgba(239,68,68,0.35);">
+          <div class="cnt-lbl" style="color: #fca5a5;">Lote Rojo (60°)</div>
+          <div id="cntRojo" class="cnt-val mono">0</div>
+        </div>
+        <div class="cnt-box" style="border-color: rgba(16,185,129,0.35);">
+          <div class="cnt-lbl" style="color: #6ee7b7;">Lote Verde (120°)</div>
+          <div id="cntVerde" class="cnt-val mono">0</div>
+        </div>
+        <div class="cnt-box" style="border-color: rgba(56,189,248,0.35);">
+          <div class="cnt-lbl" style="color: #7dd3fc;">Lote Azul (180°)</div>
+          <div id="cntAzul" class="cnt-val mono">0</div>
+        </div>
+        <div class="cnt-box" style="border-color: rgba(245,158,11,0.35);">
+          <div class="cnt-lbl" style="color: #fcd34d;">Rechazos / Alarmas</div>
+          <div id="cntAlarma" class="cnt-val mono">0</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 16px;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Tabla de Registros en Vivo</div>
+            <div class="card-sub">Lista para exportar a CSV y documentar la matriz de pruebas en el informe</div>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button id="btnExportCsv" type="button" class="btn btn-success">Exportar CSV</button>
+            <button id="btnClearHistory" type="button" class="btn">Limpiar historial</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Hora</th>
+                <th>Origen</th>
+                <th>Nivel (cm)</th>
+                <th>Temp (°C)</th>
+                <th>Hum (%)</th>
+                <th>Norm (R/G/B)</th>
+                <th>Resultado</th>
+                <th>Ángulo</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody" class="mono">
+              <tr>
+                <td colspan="9" style="text-align: center; color: var(--text-dim); padding: 18px;">
+                  Sin registros aún. Conecta el Arduino por USB (RX) o ejecuta un preset local.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 16px;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Consola Serial RX (Solo Lectura — 9600 baudios)</div>
+            <div class="card-sub">Flujo crudo recibido desde estacion_scara_fisico.ino con marca de tiempo</div>
+          </div>
+          <button id="btnClearConsole" type="button" class="btn" style="padding: 5px 10px; font-size: 0.72rem;">Limpiar consola</button>
+        </div>
+        <div id="serialConsole" class="console-box"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PESTAÑA 3: FICHA TÉCNICA & PLACA NFC ==================== -->
+    <section id="tab-specs" class="tab-panel">
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-title" style="color: var(--sky);">Controlador &amp; Bus I2C</div>
+          <p style="font-size: 0.85rem; font-weight: 700;">Arduino UNO R3 (ATmega328P)</p>
+          <p class="card-sub">Bus I2C en <span class="mono" style="color:#fff;">A4 (SDA) / A5 (SCL)</span>: LCD 16×2 (<span class="mono" style="color:var(--sky);">0x27</span>) y TCS34725 (<span class="mono" style="color:var(--sky);">0x29</span>, alimentado únicamente por <span class="mono" style="color:var(--emerald);">3.3V</span> con VIN desconectado).</p>
+        </div>
+        <div class="card">
+          <div class="card-title" style="color: var(--amber);">Alimentación Separada</div>
+          <p style="font-size: 0.85rem; font-weight: 700;">5V Lógica / 5V 3A Servos (GND Común)</p>
+          <p class="card-sub">Sensores y LCD en riel 5V del Arduino; 1× MG996R + 2× SG90 en fuente externa <span class="mono" style="color:var(--amber);">5V 3A</span> con tierra común obligatoria.</p>
+        </div>
+        <div class="card">
+          <div class="card-title" style="color: var(--emerald);">Umbrales &amp; Botón Dual D2</div>
+          <p style="font-size: 0.85rem; font-weight: 700;">Rojo ≥ 30°C &amp; ≥ 65% HR | Derrame ≥ 12.0 cm</p>
+          <p class="card-sub">Margen de color <span class="mono" style="color:#f0abfc;">0.06</span> (c ≥ 30). Botón en <span class="mono" style="color:#fff;">D2</span>: Inicia ciclo en reposo, actúa como <strong>Paro de Emergencia (STOP)</strong> en marcha y rearma a 0° al volver a pulsar.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Mapa de Pines Completo (Arduino UNO R3)</div>
+          <div class="table-wrap">
+            <table class="mono">
+              <thead>
+                <tr><th>Pin</th><th>Componente</th><th>Función / Detalle</th></tr>
+              </thead>
+              <tbody>
+                <tr><td style="color:var(--sky);font-weight:700;">D2</td><td>Botón Pulsador</td><td>Inicio / Paro STOP / Rearme (INPUT_PULLUP)</td></tr>
+                <tr><td style="color:var(--sky);font-weight:700;">D3 / D5 / D6</td><td>LED RGB</td><td>R / G / B PWM con 3× resistencias 220 Ω</td></tr>
+                <tr><td style="color:var(--sky);font-weight:700;">D4 / D8</td><td>HC-SR04</td><td>TRIG / ECHO (Altura torre Z = 15.2 cm)</td></tr>
+                <tr><td style="color:var(--sky);font-weight:700;">D7</td><td>Buzzer</td><td>Sirena 1 kHz (alarma) / 2 pitidos (color err)</td></tr>
+                <tr><td style="color:var(--sky);font-weight:700;">D9</td><td>Servo MG996R</td><td>Base SCARA (0°, 60°, 120°, 180° — 35 ms/°)</td></tr>
+                <tr><td style="color:var(--sky);font-weight:700;">D10</td><td>Servo SG90 #1</td><td>Garra (20° abierta / 55° cierre medio — 28 ms/°)</td></tr>
+                <tr><td style="color:var(--sky);font-weight:700;">D11</td><td>Servo SG90 #2</td><td>Empujador (0°→180° total — 18 ms/°)</td></tr>
+                <tr><td style="color:var(--sky);font-weight:700;">D12</td><td>DHT11</td><td>Humedad / Vapor (Umbral ≥ 65%)</td></tr>
+                <tr><td style="color:var(--amber);font-weight:700;">A0</td><td>LM35</td><td>Temperatura base (10 mV/°C, Umbral ≥ 30°C)</td></tr>
+                <tr><td style="color:var(--emerald);font-weight:700;">A4 / A5</td><td>Bus I2C</td><td>LCD 16×2 (0x27) + TCS34725 (0x29 en 3.3V)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Enlaces Rápidos (Placa NFC Digital)</div>
+          <div class="card-sub">Acceso directo a la simulación, documentación técnica, archivos CAD/código y demostración en video.</div>
+          <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 4px;">
+            <a class="doc-link" href="https://wokwi.com/projects/482944703880384513" target="_blank" rel="noopener noreferrer">
+              <div>
+                <div style="font-size: 0.82rem; font-weight: 700;">Simulación en Wokwi</div>
+                <div class="card-sub">Circuito virtual + Custom Chip TCS34725</div>
+              </div>
+              <span class="mono" style="color: var(--sky); font-size: 0.78rem;">Abrir &rarr;</span>
+            </a>
+            <a class="doc-link" href="https://drive.google.com/file/d/1NL3ResL1Pt0bYl6rEcaUiujpaJtVnTKY/view?usp=sharing" target="_blank" rel="noopener noreferrer">
+              <div>
+                <div style="font-size: 0.82rem; font-weight: 700;">Informe del Proyecto (PDF — ESPE)</div>
+                <div class="card-sub">Diseño mecatrónico, matriz de pruebas y resultados</div>
+              </div>
+              <span class="mono" style="color: var(--emerald); font-size: 0.78rem;">Abrir &rarr;</span>
+            </a>
+            <a class="doc-link" href="https://drive.google.com/drive/folders/1pWS9rbKVYQLKwzbYlqR-Xjh3rTR6y12Z?usp=drive_link" target="_blank" rel="noopener noreferrer">
+              <div>
+                <div style="font-size: 0.82rem; font-weight: 700;">Carpeta Google Drive (CAD / STL / Código)</div>
+                <div class="card-sub">Planos láser, modelos 3D y firmware Arduino</div>
+              </div>
+              <span class="mono" style="color: var(--amber); font-size: 0.78rem;">Abrir &rarr;</span>
+            </a>
+            <a class="doc-link" href="https://youtu.be/6KIeMvSZ83c?si=LyxSx8RtM2FngjzP" target="_blank" rel="noopener noreferrer">
+              <div>
+                <div style="font-size: 0.82rem; font-weight: 700;">Video Demostrativo (YouTube)</div>
+                <div class="card-sub">Estación SCARA física y monitoreo HMI en vivo</div>
+              </div>
+              <span class="mono" style="color: var(--red); font-size: 0.78rem;">Ver &rarr;</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-quick-links" aria-label="Accesos rápidos del proyecto">
+      <a class="quick-pill" href="https://wokwi.com/projects/482944703880384513" target="_blank" rel="noopener noreferrer">
+        <span style="color: var(--sky);">&#9679;</span> Simulación Wokwi
+      </a>
+      <a class="quick-pill" href="https://drive.google.com/file/d/1NL3ResL1Pt0bYl6rEcaUiujpaJtVnTKY/view?usp=sharing" target="_blank" rel="noopener noreferrer">
+        <span style="color: var(--emerald);">&#9679;</span> Informe PDF
+      </a>
+      <a class="quick-pill" href="https://drive.google.com/drive/folders/1pWS9rbKVYQLKwzbYlqR-Xjh3rTR6y12Z?usp=drive_link" target="_blank" rel="noopener noreferrer">
+        <span style="color: var(--amber);">&#9679;</span> Google Drive
+      </a>
+      <a class="quick-pill" href="https://youtu.be/6KIeMvSZ83c?si=LyxSx8RtM2FngjzP" target="_blank" rel="noopener noreferrer">
+        <span style="color: var(--red);">&#9679;</span> Video YouTube
+      </a>
+    </div>
+    Estación Clasificadora SCARA &bull; Dillan Aldás (Ingeniería Mecatrónica — ESPE) &bull; HMI Web Serial Unidireccional (RX Only)
+  </footer>
+
+  <!-- ==================== LÓGICA JAVASCRIPT (WEB SERIAL RX-ONLY + GEMELO DIGITAL) ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Constantes sincronizadas 1:1 con estacion_scara_fisico.ino
+      const CFG = {
+        ALTURA_SENSOR_CM: 15.2,
+        NIVEL_MAX_CM: 12.0,
+        NIVEL_ALERTA_CM: 10.5,
+        TEMP_CALIENTE_C: 30.0,
+        HUM_VAPOR_PCT: 65.0,
+        CLEAR_MIN: 30,
+        MARGEN_COLOR: 0.06,
+        GARRA_ABIERTA: 20,
+        GARRA_CERRADA: 55,
+        EMPUJE_RETRAIDO: 0,
+        EMPUJE_ACTIVO: 180,
+        VEL_BASE_MS: 35,
+        VEL_GARRA_MS: 28,
+        VEL_EMPUJE_MS: 18
+      };
+
+      const state = {
+        fsm: 'ESPERA',
+        nivel: 8.5,
+        temp: 32.4,
+        hum: 70,
+        colorLabel: 'ROJO',
+        rNorm: 0.67,
+        gNorm: 0.17,
+        bNorm: 0.14,
+        rgbc: [1200, 300, 250, 1800],
+        angBase: 0,
+        angGarra: 20,
+        angEmpuje: 0,
+        cupAngle: 0,
+        cupRadius: 140,
+        cupAttached: false,
+        activeStep: 0,
+        animToken: 0, // Token para cancelar/congelar animaciones al milisegundo
+        counters: { total: 0, rojo: 0, verde: 0, azul: 0, alarma: 0 },
+        history: [],
+        // Web Serial (ESTRÍCTAMENTE SOLO LECTURA - port.readable)
+        connected: false,
+        port: null,
+        reader: null,
+        readableClosed: null
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      // -------------------- RELOJ EN VIVO --------------------
+      function updateClock() {
+        $('liveClock').textContent = new Date().toLocaleTimeString('es-EC', { hour12: false });
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      // -------------------- NOTIFICACIONES --------------------
+      function showNotice(msg, isError = false) {
+        const bar = $('noticeBar');
+        bar.className = `notice-bar show ${isError ? 'notice-error' : 'notice-info'}`;
+        $('noticeMsg').textContent = msg;
+      }
+      $('btnCloseNotice').addEventListener('click', () => $('noticeBar').classList.remove('show'));
+
+      // -------------------- CONSOLA SERIAL RX --------------------
+      function logConsole(text, color = '#cbd5e1') {
+        const box = $('serialConsole');
+        const row = document.createElement('div');
+        const ts = new Date().toLocaleTimeString('es-EC', { hour12: false });
+        row.style.color = color;
+        row.textContent = `[${ts}] ${text}`;
+        box.appendChild(row);
+        box.scrollTop = box.scrollHeight;
+      }
+
+      // -------------------- LCD, RGB, BUZZER, FSM --------------------
+      function setLCD(l1, l2) {
+        $('lcdLine1').textContent = String(l1 || '').padEnd(16, ' ').slice(0, 16);
+        $('lcdLine2').textContent = String(l2 || '').padEnd(16, ' ').slice(0, 16);
+      }
+
+      function setRGB(hex, label, textColor) {
+        const dot = $('rgbLed');
+        dot.style.background = hex;
+        dot.style.boxShadow = `0 0 16px ${hex}`;
+        $('rgbLabel').textContent = label;
+        $('rgbLabel').style.color = textColor || hex;
+      }
+
+      function setBuzzer(mode) {
+        const dot = $('buzzerDot');
+        const lbl = $('buzzerLabel');
+        if (mode === 'SIRENA') {
+          dot.className = 'buzzer-dot active';
+          lbl.textContent = 'SIRENA 1 kHz';
+          lbl.style.color = '#fca5a5';
+        } else if (mode === 'BEEP2') {
+          dot.className = 'buzzer-dot active';
+          lbl.textContent = '2 PITIDOS CORTOS';
+          lbl.style.color = '#f0abfc';
+        } else {
+          dot.className = 'buzzer-dot';
+          lbl.textContent = 'OFF';
+          lbl.style.color = 'var(--text-muted)';
+        }
+      }
+
+      function setFSM(mode) {
+        state.fsm = mode;
+        const badge = $('fsmBadge');
+        const dot = badge.querySelector('.badge-dot');
+        const map = {
+          ESPERA:           ['fsm-espera',    '#10b981', 'ESPERA'],
+          SENSADO:          ['fsm-sensado',   '#3b82f6', 'SENSADO'],
+          CLASIFICANDO:     ['fsm-clasif',    '#38bdf8', 'CLASIFICANDO'],
+          ALARMA_DERRAME:   ['fsm-alarma',    '#ef4444', 'ALARMA DERRAME'],
+          PARO_MANUAL:      ['fsm-alarma',    '#ef4444', 'PARO MANUAL'],
+          ROJO_FRIO:        ['fsm-frio',      '#f59e0b', 'ROJO FRÍO'],
+          COLOR_INCORRECTO: ['fsm-color-err', '#d946ef', 'COLOR INCORRECTO'],
+          REARMANDO:        ['fsm-frio',      '#f59e0b', 'REARMANDO']
+        };
+        const [cls, col, txt] = map[mode] || map.ESPERA;
+        badge.className = `badge ${cls}`;
+        dot.style.background = col;
+        $('fsmText').textContent = txt;
+      }
+
+      // -------------------- RASTREADOR DE 7 PASOS --------------------
+      function setStepTracker(activeStep, frozen = false) {
+        state.activeStep = activeStep;
+        document.querySelectorAll('#stepsTracker .step-item').forEach((el) => {
+          const s = parseInt(el.dataset.step, 10);
+          el.className = 'step-item';
+          if (frozen && s === activeStep) el.classList.add('frozen');
+          else if (activeStep > 0 && s < activeStep) el.classList.add('done');
+          else if (activeStep > 0 && s === activeStep) el.classList.add('active');
+        });
+      }
+
+      // -------------------- TELEMETRÍA UI --------------------
+      function updateTelemetryUI() {
+        // HC-SR04
+        $('valNivel').textContent = state.nivel.toFixed(1);
+        const pct = Math.min(100, Math.max(0, (state.nivel / CFG.ALTURA_SENSOR_CM) * 100));
+        const fill = $('tankFill');
+        fill.style.height = `${pct}%`;
+        if (state.nivel >= CFG.NIVEL_MAX_CM) {
+          fill.style.background = 'rgba(239, 68, 68, 0.9)';
+          $('levelStatus').textContent = '¡DERRAME 100%!';
+          $('levelStatus').style.color = '#f87171';
+        } else if (state.nivel >= CFG.NIVEL_ALERTA_CM) {
+          fill.style.background = 'rgba(245, 158, 11, 0.85)';
+          $('levelStatus').textContent = 'Alerta Nivel Alto';
+          $('levelStatus').style.color = '#fbbf24';
+        } else {
+          fill.style.background = 'rgba(56, 189, 248, 0.78)';
+          $('levelStatus').textContent = 'Nivel Seguro';
+          $('levelStatus').style.color = '#34d399';
+        }
+
+        // LM35 (Umbral 30.0 °C)
+        $('valTemp').textContent = state.temp.toFixed(1);
+        $('tempBar').style.width = `${Math.min(100, Math.max(0, (state.temp / 80) * 100))}%`;
+        const tOk = state.temp >= CFG.TEMP_CALIENTE_C;
+        $('tempChip').textContent = tOk ? 'T ≥ 30.0 °C: CUMPLE' : 'T < 30.0 °C: FRÍO';
+        $('tempChip').style.color = tOk ? '#6ee7b7' : '#94a3b8';
+
+        // DHT11 (Umbral 65%)
+        $('valHum').textContent = Math.round(state.hum);
+        $('humBar').style.width = `${Math.min(100, Math.max(0, state.hum))}%`;
+        const hOk = state.hum >= CFG.HUM_VAPOR_PCT;
+        const bothOk = tOk && hOk;
+        $('conjChip').textContent = bothOk ? 'Rojo (T≥30 && HR≥65): OK' : 'Rojo (T≥30 && HR≥65): NO';
+        $('conjChip').style.color = bothOk ? '#6ee7b7' : '#fcd34d';
+
+        // TCS34725
+        const colorStyles = {
+          ROJO:       { hex: '#ef4444', txt: '#fca5a5' },
+          VERDE:      { hex: '#10b981', txt: '#6ee7b7' },
+          AZUL:       { hex: '#38bdf8', txt: '#7dd3fc' },
+          INCORRECTO: { hex: '#d946ef', txt: '#f0abfc' }
+        };
+        const cs = colorStyles[state.colorLabel] || colorStyles.INCORRECTO;
+        $('colorSwatch').style.background = cs.hex;
+        $('valColorName').textContent = state.colorLabel;
+        $('valColorName').style.color = cs.txt;
+        $('svgCupLiquid').setAttribute('fill', cs.hex);
+
+        $('barR').style.width = `${Math.min(100, Math.round(state.rNorm * 100))}%`;
+        $('barG').style.width = `${Math.min(100, Math.round(state.gNorm * 100))}%`;
+        $('barB').style.width = `${Math.min(100, Math.round(state.bNorm * 100))}%`;
+        $('txtR').textContent = state.rNorm.toFixed(2);
+        $('txtG').textContent = state.gNorm.toFixed(2);
+        $('txtB').textContent = state.bNorm.toFixed(2);
+        $('rawRgbcTxt').textContent = `RGBC: ${state.rgbc.join(', ')}`;
+      }
+
+      function updateCountersUI() {
+        $('cntTotal').textContent = state.counters.total;
+        $('cntRojo').textContent = state.counters.rojo;
+        $('cntVerde').textContent = state.counters.verde;
+        $('cntAzul').textContent = state.counters.azul;
+        $('cntAlarma').textContent = state.counters.alarma;
+      }
+
+      // -------------------- HISTORIAL & CSV --------------------
+      function addHistoryRow(origen, resultado, angulo) {
+        const entry = {
+          num: state.history.length + 1,
+          hora: new Date().toLocaleTimeString('es-EC', { hour12: false }),
+          origen,
+          nivel: state.nivel.toFixed(1),
+          temp: state.temp.toFixed(1),
+          hum: Math.round(state.hum),
+          norm: `${state.rNorm.toFixed(2)}/${state.gNorm.toFixed(2)}/${state.bNorm.toFixed(2)}`,
+          resultado,
+          angulo: `${Math.round(angulo)}°`
+        };
+        state.history.push(entry);
+        renderHistoryTable();
+      }
+
+      function renderHistoryTable() {
+        const tbody = $('historyBody');
+        if (state.history.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--text-dim);padding:18px;">Sin registros aún.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = state.history.slice().reverse().map((r) => `
+          <tr>
+            <td>${r.num}</td>
+            <td>${r.hora}</td>
+            <td style="color:${r.origen === 'USB' ? '#6ee7b7' : '#7dd3fc'};font-weight:700;">${r.origen}</td>
+            <td>${r.nivel}</td>
+            <td>${r.temp}</td>
+            <td>${r.hum}</td>
+            <td>${r.norm}</td>
+            <td style="font-weight:700;">${r.resultado}</td>
+            <td>${r.angulo}</td>
+          </tr>
+        `).join('');
+      }
+
+      $('btnExportCsv').addEventListener('click', () => {
+        if (state.history.length === 0) {
+          showNotice('No hay registros en el historial para exportar todavía.');
+          return;
+        }
+        const header = 'N,Hora,Origen,Nivel_cm,Temp_C,Hum_pct,Norm_RGB,Resultado,Angulo\n';
+        const rows = state.history.map((r) =>
+          `${r.num},${r.hora},${r.origen},${r.nivel},${r.temp},${r.hum},"${r.norm}","${r.resultado}",${r.angulo}`
+        ).join('\n');
+        const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `estacion_scara_historial_${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        logConsole('[CSV] Archivo exportado correctamente.', '#6ee7b7');
+      });
+
+      // -------------------- RENDER SVG & ANIMACIÓN CANCELABLE --------------------
+      function renderSCARA() {
+        $('svgArm').setAttribute('transform', `translate(260, 236) rotate(${-state.angBase})`);
+
+        const tGarra = (state.angGarra - CFG.GARRA_ABIERTA) / (CFG.GARRA_CERRADA - CFG.GARRA_ABIERTA);
+        const jawDeg = 26 - tGarra * 22;
+        $('svgJawTop').setAttribute('transform', `translate(116, -15) rotate(${-jawDeg})`);
+        $('svgJawBot').setAttribute('transform', `translate(116, 15) rotate(${jawDeg})`);
+
+        const pushPx = (state.angEmpuje / 180) * 28;
+        $('svgPusher').setAttribute('transform', `translate(${pushPx}, 0)`);
+
+        if (state.cupAttached) state.cupAngle = state.angBase;
+        const rad = (state.cupAngle * Math.PI) / 180;
+        const cx = 260 + state.cupRadius * Math.cos(rad);
+        const cy = 236 - state.cupRadius * Math.sin(rad);
+        $('svgCup').setAttribute('transform', `translate(${cx.toFixed(1)}, ${cy.toFixed(1)})`);
+
+        $('angBaseVal').textContent = `${Math.round(state.angBase)}°`;
+        $('angGarraVal').textContent = `${Math.round(state.angGarra)}°`;
+        $('angEmpujeVal').textContent = `${Math.round(state.angEmpuje)}°`;
+      }
+
+      // Espera cancelable mediante animToken
+      function waitToken(ms, token) {
+        return new Promise((resolve) => {
+          const t0 = performance.now();
+          function check(now) {
+            if (token !== state.animToken) return resolve(false);
+            if (now - t0 >= ms) return resolve(true);
+            requestAnimationFrame(check);
+          }
+          requestAnimationFrame(check);
+        });
+      }
+
+      // Animación lineal grado a grado sincronizada con el Arduino y cancelable al milisegundo
+      function animateServo(prop, target, msPerDeg, token, onStep) {
+        const start = state[prop];
+        const delta = target - start;
+        const duration = Math.abs(delta) * msPerDeg;
+        if (duration < 5) {
+          state[prop] = target;
+          if (onStep) onStep();
+          renderSCARA();
+          return Promise.resolve(token === state.animToken);
+        }
+        const t0 = performance.now();
+        return new Promise((resolve) => {
+          function tick(now) {
+            if (token !== state.animToken) return resolve(false); // CONGELADO AL INSTANTE
+            const p = Math.min(1, (now - t0) / duration);
+            state[prop] = start + delta * p;
+            if (onStep) onStep();
+            renderSCARA();
+            if (p < 1) requestAnimationFrame(tick);
+            else {
+              state[prop] = target;
+              if (onStep) onStep();
+              renderSCARA();
+              resolve(true);
+            }
+          }
+          requestAnimationFrame(tick);
+        });
+      }
+
+      // -------------------- ESTADOS DE RESET, PARO Y REARME --------------------
+      function resetToEspera() {
+        state.animToken++;
+        state.angBase = 0;
+        state.angGarra = CFG.GARRA_ABIERTA;
+        state.angEmpuje = CFG.EMPUJE_RETRAIDO;
+        state.cupAngle = 0;
+        state.cupRadius = 140;
+        state.cupAttached = false;
+        renderSCARA();
+        setStepTracker(0);
+        setBuzzer('OFF');
+        setFSM('ESPERA');
+        setRGB('#10b981', 'VERDE (ESPERA)', '#6ee7b7');
+        setLCD('ESTACION SCARA', 'Pulse INICIO...');
+        $('stepStatusPill').textContent = 'Reposo en 0° ORIGEN';
+      }
+
+      function triggerManualStop(origen) {
+        // Incrementar animToken congela INMEDIATAMENTE cualquier requestAnimationFrame en curso
+        state.animToken++;
+        setFSM('PARO_MANUAL');
+        setRGB('#ef4444', 'ROJO (PARO STOP)', '#fca5a5');
+        setBuzzer('SIRENA');
+        setLCD('PARO EMERGENCIA!', 'Retire y pulse');
+        setStepTracker(state.activeStep, true);
+        $('stepStatusPill').textContent = `CONGELADO en Base ${Math.round(state.angBase)}°`;
+        state.counters.total++;
+        state.counters.alarma++;
+        updateCountersUI();
+        addHistoryRow(origen, 'PARO MANUAL (STOP)', state.angBase);
+      }
+
+      async function triggerRearmFromFrozen() {
+        const token = ++state.animToken;
+        setBuzzer('OFF');
+        setFSM('REARMANDO');
+        setRGB('#f59e0b', 'NARANJA (REARME)', '#fcd34d');
+        setLCD('REARMANDO...', 'Volviendo a 0');
+        $('stepStatusPill').textContent = 'Retorno seguro a 0°...';
+        state.cupAttached = false;
+
+        // 1. Retraer empujador a 0°
+        if (!(await animateServo('angEmpuje', CFG.EMPUJE_RETRAIDO, CFG.VEL_EMPUJE_MS, token))) return;
+        if (!(await waitToken(250, token))) return;
+
+        // 2. Si base != 0°, cerrar garra a 55° y regresar base suavemente a 0°
+        if (Math.round(state.angBase) !== 0) {
+          if (!(await animateServo('angGarra', CFG.GARRA_CERRADA, CFG.VEL_GARRA_MS, token))) return;
+          if (!(await waitToken(250, token))) return;
+          if (!(await animateServo('angBase', 0, CFG.VEL_BASE_MS, token))) return;
+          if (!(await waitToken(300, token))) return;
+        }
+
+        // 3. Ya en 0°, abrir garra a 20°
+        if (!(await animateServo('angGarra', CFG.GARRA_ABIERTA, CFG.VEL_GARRA_MS, token))) return;
+        if (!(await waitToken(300, token))) return;
+
+        resetToEspera();
+      }
+
+      async function triggerColorIncorrecto(origen) {
+        const token = ++state.animToken;
+        state.colorLabel = 'INCORRECTO';
+        updateTelemetryUI();
+        setFSM('COLOR_INCORRECTO');
+        setRGB('#d946ef', 'MORADO (COLOR ERR)', '#f0abfc');
+        setBuzzer('BEEP2');
+        setLCD('COLOR INCORRECTO', 'Solo R / V / A');
+        $('stepStatusPill').textContent = 'Color no válido — Bloqueado';
+        state.counters.total++;
+        state.counters.alarma++;
+        updateCountersUI();
+        addHistoryRow(origen, 'COLOR INCORRECTO', 0);
+
+        if (!(await waitToken(450, token))) return;
+        setBuzzer('OFF');
+        if (!(await waitToken(1800, token))) return;
+        resetToEspera();
+      }
+
+      // -------------------- CICLO PRINCIPAL (7 PASOS EXACTOS) --------------------
+      async function runClassificationCycle(origen) {
+        const token = ++state.animToken;
+
+        // Reiniciar vaso en 0° Origen
+        state.cupAngle = 0;
+        state.cupRadius = 140;
+        state.cupAttached = false;
+        renderSCARA();
+        setStepTracker(0);
+        setBuzzer('OFF');
+
+        // 1. Paro por Derrame (>= 12.0 cm)
+        if (state.nivel >= CFG.NIVEL_MAX_CM) {
+          setFSM('ALARMA_DERRAME');
+          setRGB('#ef4444', 'ROJO (DERRAME!)', '#fca5a5');
+          setBuzzer('SIRENA');
+          setLCD('ALERTA DERRAME!', 'Retire y pulse');
+          $('stepStatusPill').textContent = 'BLOQUEO 100% (Derrame)';
+          state.counters.total++;
+          state.counters.alarma++;
+          updateCountersUI();
+          addHistoryRow(origen, 'ALARMA DERRAME', 0);
+          return;
+        }
+
+        // 2. Validación de color real (c >= 30 y MARGEN_COLOR >= 0.06)
+        const c = state.rgbc[3] || 0;
+        const esRojo  = (c >= CFG.CLEAR_MIN) && ((state.rNorm - state.gNorm) >= CFG.MARGEN_COLOR) && ((state.rNorm - state.bNorm) >= CFG.MARGEN_COLOR);
+        const esVerde = (c >= CFG.CLEAR_MIN) && ((state.gNorm - state.rNorm) >= CFG.MARGEN_COLOR) && ((state.gNorm - state.bNorm) >= CFG.MARGEN_COLOR);
+        const esAzul  = (c >= CFG.CLEAR_MIN) && ((state.bNorm - state.rNorm) >= CFG.MARGEN_COLOR) && ((state.bNorm - state.gNorm) >= CFG.MARGEN_COLOR);
+
+        if (!esRojo && !esVerde && !esAzul) {
+          // Si viene por USB, esperamos la línea explícita o lo disparamos aquí si no llegó
+          if (origen === 'DEMO') await triggerColorIncorrecto('DEMO');
+          return;
+        }
+
+        state.colorLabel = esRojo ? 'ROJO' : esVerde ? 'VERDE' : 'AZUL';
+        updateTelemetryUI();
+
+        const l1 = `N:${state.nivel.toFixed(1)}cm T:${Math.round(state.temp)}C`;
+        const hPre = `H:${Math.round(state.hum)}% `;
+        let angDest = 0;
+        let lotKey = '';
+        let lotName = '';
+
+        if (state.nivel >= CFG.NIVEL_ALERTA_CM) {
+          setRGB('#f59e0b', 'NARANJA (ALERTA)', '#fcd34d');
+        } else {
+          setRGB('#3b82f6', 'AZUL (SENSADO)', '#93c5fd');
+        }
+
+        // 3. Decisión de Lote (Rojo requiere T >= 30.0 °C && HR >= 65%)
+        if (esRojo) {
+          if (state.temp >= CFG.TEMP_CALIENTE_C && state.hum >= CFG.HUM_VAPOR_PCT) {
+            setLCD(l1, `${hPre}ROJO OK`);
+            angDest = 60; lotKey = 'rojo'; lotName = 'ROJO OK';
+          } else {
+            setFSM('ROJO_FRIO');
+            setRGB('#f59e0b', 'NARANJA (FRÍO)', '#fcd34d');
+            setLCD(l1, `${hPre}ROJO FRIO!`);
+            $('stepStatusPill').textContent = 'Bloqueado (Rojo Frío)';
+            state.counters.total++;
+            state.counters.alarma++;
+            updateCountersUI();
+            addHistoryRow(origen, 'ROJO FRIO', 0);
+            if (!(await waitToken(2200, token))) return;
+            resetToEspera();
+            return;
+          }
+        } else if (esVerde) {
+          setLCD(l1, `${hPre}VERDE`);
+          angDest = 120; lotKey = 'verde'; lotName = 'LOTE VERDE';
+        } else {
+          setLCD(l1, `${hPre}AZUL`);
+          angDest = 180; lotKey = 'azul'; lotName = 'LOTE AZUL';
+        }
+
+        state.counters.total++;
+        state.counters[lotKey]++;
+        updateCountersUI();
+        addHistoryRow(origen, lotName, angDest);
+
+        if (!(await waitToken(1200, token))) return;
+        setFSM('CLASIFICANDO');
+
+        // === SECUENCIA EXACTA DE 7 PASOS (CANCELABLE POR PARO MANUAL) ===
+        // Paso 1: Cerrar garra a la mitad (20° -> 55°)
+        setStepTracker(1);
+        $('stepStatusPill').textContent = 'Paso 1/7: Cerrar garra (55°)';
+        if (!(await animateServo('angGarra', CFG.GARRA_CERRADA, CFG.VEL_GARRA_MS, token))) return;
+        state.cupAttached = true;
+        if (!(await waitToken(400, token))) return;
+
+        // Paso 2: Trasladar base suave al lote (60°/120°/180°)
+        setStepTracker(2);
+        $('stepStatusPill').textContent = `Paso 2/7: Trasladar a ${angDest}°`;
+        if (!(await animateServo('angBase', angDest, CFG.VEL_BASE_MS, token))) return;
+        if (!(await waitToken(450, token))) return;
+
+        // Paso 3: Abrir garra (55° -> 20°)
+        setStepTracker(3);
+        $('stepStatusPill').textContent = 'Paso 3/7: Abrir garra (20°)';
+        state.cupAttached = false;
+        if (!(await animateServo('angGarra', CFG.GARRA_ABIERTA, CFG.VEL_GARRA_MS, token))) return;
+        if (!(await waitToken(350, token))) return;
+
+        // Paso 4: Empujar vaso total (0° -> 180° -> 0°)
+        setStepTracker(4);
+        $('stepStatusPill').textContent = 'Paso 4/7: Empujar vaso (0°→180°)';
+        if (!(await animateServo('angEmpuje', CFG.EMPUJE_ACTIVO, CFG.VEL_EMPUJE_MS, token, () => {
+          state.cupRadius = 140 + (state.angEmpuje / 180) * 42;
+        }))) return;
+        if (!(await waitToken(450, token))) return;
+        $('stepStatusPill').textContent = 'Paso 4/7: Retraer empujador (180°→0°)';
+        if (!(await animateServo('angEmpuje', CFG.EMPUJE_RETRAIDO, CFG.VEL_EMPUJE_MS, token))) return;
+        if (!(await waitToken(400, token))) return;
+
+        // Paso 5: Re-cerrar garra (20° -> 55°)
+        setStepTracker(5);
+        $('stepStatusPill').textContent = 'Paso 5/7: Re-cerrar garra (55°)';
+        if (!(await animateServo('angGarra', CFG.GARRA_CERRADA, CFG.VEL_GARRA_MS, token))) return;
+        if (!(await waitToken(350, token))) return;
+
+        // Paso 6: Regresar base a 0° ORIGEN
+        setStepTracker(6);
+        $('stepStatusPill').textContent = 'Paso 6/7: Regresar a 0° ORIGEN';
+        if (!(await animateServo('angBase', 0, CFG.VEL_BASE_MS, token))) return;
+        if (!(await waitToken(400, token))) return;
+
+        // Paso 7: Abrir garra en 0° (55° -> 20°)
+        setStepTracker(7);
+        $('stepStatusPill').textContent = 'Paso 7/7: Abrir garra en 0°';
+        if (!(await animateServo('angGarra', CFG.GARRA_ABIERTA, CFG.VEL_GARRA_MS, token))) return;
+        if (!(await waitToken(350, token))) return;
+
+        setLCD('Lote completado', `Destino: ${angDest} deg`);
+        if (!(await waitToken(1200, token))) return;
+
+        resetToEspera();
+      }
+
+      // -------------------- PARSER PROTOCOLO EXACTO DEL ARDUINO --------------------
+      function parseSerialLine(line) {
+        logConsole(line, '#7dd3fc');
+
+        if (/^===\s*ESTACION SCARA INICIADA/i.test(line)) {
+          resetToEspera();
+          return;
+        }
+
+        const mId = line.match(/ID detectado en 0x29:\s*(0x[0-9A-Fa-f]+)/i);
+        if (mId) {
+          $('tcsIdVal').textContent = mId[1];
+          logConsole(`[DIAGNÓSTICO] TCS34725 detectado con ID ${mId[1]}`, '#6ee7b7');
+          return;
+        }
+
+        if (/ERROR:\s*No se detecto el TCS34725/i.test(line)) {
+          state.animToken++;
+          setLCD('ERROR TCS34725!', 'Revisar A4 / A5');
+          setRGB('#ef4444', 'ROJO (ERROR I2C)', '#fca5a5');
+          showNotice('El Arduino reportó ERROR TCS34725! Revisa las conexiones A4, A5 y 3.3V.', true);
+          return;
+        }
+
+        if (/Resultado:\s*COLOR INCORRECTO/i.test(line)) {
+          triggerColorIncorrecto('USB');
+          return;
+        }
+
+        if (/EVENTO:\s*PARO DE EMERGENCIA MANUAL ACTIVADO/i.test(line)) {
+          triggerManualStop('USB');
+          return;
+        }
+
+        if (/EVENTO:\s*REARMANDO ESTACION A ORIGEN/i.test(line)) {
+          triggerRearmFromFrozen();
+          return;
+        }
+
+        // Telemetría: Nivel: 8.5 cm | Temp: 32.4 C | Hum: 70 % | RGBC: 1200,300,250,1800 | Norm: 0.67,0.17,0.14
+        const mN = line.match(/Nivel:\s*([\d.]+)/i);
+        const mT = line.match(/Temp:\s*([\d.]+)/i);
+        const mH = line.match(/Hum:\s*([\d.]+)/i);
+        const mRGBC = line.match(/RGBC:\s*(\d+),(\d+),(\d+),(\d+)/i);
+        const mNorm = line.match(/Norm:\s*([\d.]+),([\d.]+),([\d.]+)/i);
+
+        if (mN && mT && mH) {
+          state.nivel = parseFloat(mN[1]);
+          state.temp  = parseFloat(mT[1]);
+          state.hum   = parseFloat(mH[1]);
+          if (mRGBC) {
+            state.rgbc = [
+              parseInt(mRGBC[1], 10),
+              parseInt(mRGBC[2], 10),
+              parseInt(mRGBC[3], 10),
+              parseInt(mRGBC[4], 10)
+            ];
+          }
+          if (mNorm) {
+            state.rNorm = parseFloat(mNorm[1]);
+            state.gNorm = parseFloat(mNorm[2]);
+            state.bNorm = parseFloat(mNorm[3]);
+          }
+          updateTelemetryUI();
+          runClassificationCycle('USB');
+        }
+      }
+
+      // -------------------- WEB SERIAL API (ESTRÍCTAMENTE SOLO LECTURA RX) --------------------
+      function setUsbUiState(isLive) {
+        state.connected = isLive;
+        const badge = $('connBadge');
+        const txt = $('connText');
+        const btn = $('btnConnectUsb');
+        const btnTxt = $('btnConnectText');
+        const lockBanner = $('usbLockBanner');
+        const presetBtns = document.querySelectorAll('#localPresetsGrid .preset-btn');
+
+        if (isLive) {
+          badge.className = 'badge badge-live';
+          txt.textContent = 'EN VIVO · SOLO LECTURA (RX)';
+          btn.className = 'btn btn-danger';
+          btnTxt.textContent = 'Desconectar USB';
+          lockBanner.classList.add('show');
+          presetBtns.forEach((b) => { b.disabled = true; });
+        } else {
+          badge.className = 'badge badge-demo';
+          txt.textContent = 'MODO DEMO / FICHA NFC (LOCAL)';
+          btn.className = 'btn btn-primary';
+          btnTxt.textContent = 'Conectar Arduino USB';
+          lockBanner.classList.remove('show');
+          presetBtns.forEach((b) => { b.disabled = false; });
+        }
+      }
+
+      async function disconnectUsb() {
+        try {
+          if (state.reader) {
+            await state.reader.cancel();
+            state.reader = null;
+          }
+          if (state.readableClosed) {
+            await state.readableClosed.catch(() => {});
+            state.readableClosed = null;
+          }
+          if (state.port) {
+            await state.port.close();
+            state.port = null;
+          }
+        } catch (err) {
+          logConsole(`[USB] Cierre de puerto: ${err.message}`, '#fbbf24');
+        } finally {
+          setUsbUiState(false);
+          logConsole('[USB RX] Desconectado del Arduino UNO.', '#fbbf24');
+        }
+      }
+
+      async function connectUsb() {
+        if (!('serial' in navigator)) {
+          showNotice('Web Serial no disponible en este navegador. Usa Chrome o Edge en PC para conectar por USB.');
+          return;
+        }
+        if (state.connected) {
+          await disconnectUsb();
+          return;
+        }
+
+        try {
+          const port = await navigator.serial.requestPort();
+          await port.open({ baudRate: 9600 });
+          state.port = port;
+          setUsbUiState(true);
+          $('noticeBar').classList.remove('show');
+          logConsole('[USB RX] Conectado al Arduino UNO (9600 baud · Solo Lectura).', '#6ee7b7');
+
+          // SOLO LECTURA: únicamente port.readable (nunca port.writable)
+          const decoder = new TextDecoderStream();
+          state.readableClosed = port.readable.pipeTo(decoder.writable);
+          const reader = decoder.readable.getReader();
+          state.reader = reader;
+
+          let buffer = '';
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            if (value) {
+              buffer += value;
+              const lines = buffer.split(/\r?\n/);
+              buffer = lines.pop();
+              for (const raw of lines) {
+                const clean = raw.trim();
+                if (clean) parseSerialLine(clean);
+              }
+            }
+          }
+        } catch (err) {
+          if (err && err.name === 'NotFoundError') return; // Usuario cerró el diálogo
+          const msg = String(err && err.message ? err.message : err);
+          if (/Failed to open serial port|already open|access denied|busy/i.test(msg)) {
+            showNotice('No se pudo abrir el puerto COM porque está ocupado. Cierra el Monitor Serie del Arduino IDE e intenta de nuevo.', true);
+          } else {
+            showNotice(`Error al conectar por USB: ${msg}`, true);
+          }
+          logConsole(`[USB ERROR] ${msg}`, '#f87171');
+          await disconnectUsb();
+        }
+      }
+
+      // -------------------- PRESETS LOCALES (SOLO MODO DEMO) --------------------
+      const LOCAL_PRESETS = {
+        rojo_ok:      { nivel: 8.5,  temp: 32.0, hum: 72, rgbc: [1200, 300, 250, 1800], norm: [0.67, 0.17, 0.14] },
+        rojo_frio:    { nivel: 8.0,  temp: 24.0, hum: 50, rgbc: [1150, 290, 240, 1750], norm: [0.66, 0.17, 0.14] },
+        verde:        { nivel: 8.0,  temp: 24.0, hum: 52, rgbc: [280, 1180, 260, 1780], norm: [0.16, 0.66, 0.15] },
+        azul:         { nivel: 7.5,  temp: 22.0, hum: 48, rgbc: [230, 310, 1210, 1800], norm: [0.13, 0.17, 0.67] },
+        color_err:    { nivel: 8.0,  temp: 25.0, hum: 50, rgbc: [610, 600, 590, 1800],  norm: [0.34, 0.33, 0.33] },
+        nivel_alerta: { nivel: 11.2, temp: 25.0, hum: 55, rgbc: [280, 1180, 260, 1780], norm: [0.16, 0.66, 0.15] },
+        derrame:      { nivel: 12.6, temp: 28.0, hum: 60, rgbc: [1200, 300, 250, 1800], norm: [0.67, 0.17, 0.14] }
+      };
+
+      document.querySelectorAll('#localPresetsGrid .preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (state.connected) return; // Bloqueo estricto en modo USB en vivo
+          const key = btn.dataset.preset;
+
+          if (key === 'paro_manual') {
+            logConsole('[DEMO] EVENTO: PARO DE EMERGENCIA MANUAL ACTIVADO', '#f87171');
+            triggerManualStop('DEMO');
+            return;
+          }
+          if (key === 'rearme') {
+            logConsole('[DEMO] EVENTO: REARMANDO ESTACION A ORIGEN (0°)', '#fbbf24');
+            triggerRearmFromFrozen();
+            return;
+          }
+
+          const p = LOCAL_PRESETS[key];
+          if (!p) return;
+          state.nivel = p.nivel;
+          state.temp = p.temp;
+          state.hum = p.hum;
+          state.rgbc = p.rgbc.slice();
+          state.rNorm = p.norm[0];
+          state.gNorm = p.norm[1];
+          state.bNorm = p.norm[2];
+          updateTelemetryUI();
+          logConsole(`[DEMO] Nivel: ${p.nivel.toFixed(1)} cm | Temp: ${p.temp.toFixed(1)} C | Hum: ${p.hum} % | Norm: ${p.norm.join(',')}`, '#94a3b8');
+          runClassificationCycle('DEMO');
+        });
+      });
+
+      // -------------------- EVENTOS UI GENERALES --------------------
+      $('btnConnectUsb').addEventListener('click', connectUsb);
+
+      $('btnClearConsole').addEventListener('click', () => {
+        $('serialConsole').innerHTML = '';
+        logConsole('[SISTEMA] Consola RX limpiada.', '#94a3b8');
+      });
+
+      $('btnClearHistory').addEventListener('click', () => {
+        state.history = [];
+        state.counters = { total: 0, rojo: 0, verde: 0, azul: 0, alarma: 0 };
+        updateCountersUI();
+        renderHistoryTable();
+      });
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+          document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+          btn.classList.add('active');
+          $(`tab-${btn.dataset.tab}`).classList.add('active');
+        });
+      });
+
+      // Adaptación automática para celulares (NFC) o navegadores sin Web Serial
+      if (!('serial' in navigator)) {
+        $('btnConnectUsb').style.display = 'none';
+        showNotice('Modo Demo / Ficha NFC activo (simulación local). Para observación en vivo por USB, abre esta página en Chrome o Edge desde tu computadora.');
+      }
+
+      // Inicialización
+      logConsole('=== HMI ESTACION SCARA INICIADO (UNIDIRECCIONAL · SOLO LECTURA RX) ===', '#38bdf8');
+      updateTelemetryUI();
+      updateCountersUI();
+      renderSCARA();
+    })();
+  </script>
+</body>
+</html>
