@@ -166,6 +166,30 @@
       animation: pulseDot 1.2s infinite;
     }
 
+    .badge-mirror {
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.5);
+    }
+    .badge-mirror .badge-dot {
+      background: var(--sky);
+      animation: pulseDot 1.2s infinite;
+    }
+
+    .badge-mqtt-ok {
+      background: rgba(16, 185, 129, 0.12);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    .badge-mqtt-ok .badge-dot { background: var(--emerald); }
+
+    .badge-mqtt-off {
+      background: rgba(100, 116, 139, 0.14);
+      color: #94a3b8;
+      border-color: rgba(100, 116, 139, 0.35);
+    }
+    .badge-mqtt-off .badge-dot { background: #64748b; }
+
     .fsm-espera      { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.4); }
     .fsm-sensado     { background: rgba(59, 130, 246, 0.16); color: #93c5fd; border-color: rgba(59, 130, 246, 0.45); }
     .fsm-clasif      { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.45); }
@@ -692,6 +716,10 @@
             <span class="badge-dot"></span>
             <span id="connText">MODO DEMO / FICHA NFC (LOCAL)</span>
           </span>
+          <span id="mqttBadge" class="badge badge-mqtt-off" title="Estado de retransmisión espejo MQTT/WSS">
+            <span class="badge-dot"></span>
+            <span id="mqttText">Nube WSS: Conectando...</span>
+          </span>
           <span id="liveClock" class="clock-pill mono">00:00:00</span>
 
           <button id="btnConnectUsb" type="button" class="btn btn-primary">
@@ -1004,6 +1032,9 @@
             <div class="card-title">Simulador de Pruebas Locales (Modo Demo / NFC)</div>
             <div class="card-sub">Solo para demostración local en navegador; nunca envía datos al Arduino.</div>
           </div>
+          <button id="btnToggleObserverMode" type="button" class="btn" style="display: none; font-size: 0.72rem; padding: 6px 11px;">
+            Cambiar a Simulador Local
+          </button>
         </div>
 
         <div id="usbLockBanner" class="lock-banner">
@@ -1011,7 +1042,7 @@
             <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
             <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
           </svg>
-          <span>Estación física al mando — Modo observación unidireccional: ningún clic en este HMI envía comandos al Arduino.</span>
+          <span id="usbLockText">Estación física al mando — Modo observación unidireccional: ningún clic en este HMI envía comandos al Arduino.</span>
         </div>
 
         <div class="presets-grid" id="localPresetsGrid">
@@ -1131,6 +1162,21 @@
 
     <!-- ==================== PESTAÑA 3: FICHA TÉCNICA & PLACA NFC ==================== -->
     <section id="tab-specs" class="tab-panel">
+      <div class="card" style="margin-bottom: 16px; border-color: rgba(56, 189, 248, 0.35);">
+        <div class="card-header">
+          <div>
+            <div class="card-title" style="color: var(--sky);">Arquitectura Espejo en Vivo (USB &rarr; Nube WSS &rarr; NFC)</div>
+            <div class="card-sub">Arduino UNO R3 (USB 9600) &rarr; PC Chrome/Edge (Emisor RX) &rarr; Broker MQTT WSS &rarr; Celular NFC (Observador Solo Lectura)</div>
+          </div>
+          <span id="specMqttStatus" class="mono" style="font-size: 0.72rem; color: var(--emerald);">Canal: espe/scara/dillan-aldas/v1/live</span>
+        </div>
+        <div class="diag-strip mono">
+          <span>Broker activo: <strong id="specBrokerVal" style="color: var(--sky);">Conectando...</strong></span>
+          <span>Rol actual: <strong id="specRoleVal" style="color: var(--amber);">OBSERVADOR NFC</strong></span>
+          <span>PC Transmisora: <strong id="specPcOnlineVal" style="color: var(--text-muted);">Sin señal</strong></span>
+        </div>
+      </div>
+
       <div class="grid-3">
         <div class="card">
           <div class="card-title" style="color: var(--sky);">Controlador &amp; Bus I2C</div>
@@ -1181,55 +1227,10 @@
               <div>
                 <div style="font-size: 0.82rem; font-weight: 700;">Simulación en Wokwi</div>
                 <div class="card-sub">Circuito virtual + Custom Chip TCS34725</div>
-              </div>
-              <span class="mono" style="color: var(--sky); font-size: 0.78rem;">Abrir &rarr;</span>
-            </a>
-            <a class="doc-link" href="https://drive.google.com/file/d/1NL3ResL1Pt0bYl6rEcaUiujpaJtVnTKY/view?usp=sharing" target="_blank" rel="noopener noreferrer">
-              <div>
-                <div style="font-size: 0.82rem; font-weight: 700;">Informe del Proyecto (PDF — ESPE)</div>
-                <div class="card-sub">Diseño mecatrónico, matriz de pruebas y resultados</div>
-              </div>
-              <span class="mono" style="color: var(--emerald); font-size: 0.78rem;">Abrir &rarr;</span>
-            </a>
-            <a class="doc-link" href="https://drive.google.com/drive/folders/1pWS9rbKVYQLKwzbYlqR-Xjh3rTR6y12Z?usp=drive_link" target="_blank" rel="noopener noreferrer">
-              <div>
-                <div style="font-size: 0.82rem; font-weight: 700;">Carpeta Google Drive (CAD / STL / Código)</div>
-                <div class="card-sub">Planos láser, modelos 3D y firmware Arduino</div>
-              </div>
-              <span class="mono" style="color: var(--amber); font-size: 0.78rem;">Abrir &rarr;</span>
-            </a>
-            <a class="doc-link" href="https://youtu.be/6KIeMvSZ83c?si=LyxSx8RtM2FngjzP" target="_blank" rel="noopener noreferrer">
-              <div>
-                <div style="font-size: 0.82rem; font-weight: 700;">Video Demostrativo (YouTube)</div>
-                <div class="card-sub">Estación SCARA física y monitoreo HMI en vivo</div>
-              </div>
-              <span class="mono" style="color: var(--red); font-size: 0.78rem;">Ver &rarr;</span>
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
+  <!-- Librería ligera MQTT sobre WSS (con manejo seguro offline) -->
+  <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 
-  <footer>
-    <div class="footer-quick-links" aria-label="Accesos rápidos del proyecto">
-      <a class="quick-pill" href="https://wokwi.com/projects/482944703880384513" target="_blank" rel="noopener noreferrer">
-        <span style="color: var(--sky);">&#9679;</span> Simulación Wokwi
-      </a>
-      <a class="quick-pill" href="https://drive.google.com/file/d/1NL3ResL1Pt0bYl6rEcaUiujpaJtVnTKY/view?usp=sharing" target="_blank" rel="noopener noreferrer">
-        <span style="color: var(--emerald);">&#9679;</span> Informe PDF
-      </a>
-      <a class="quick-pill" href="https://drive.google.com/drive/folders/1pWS9rbKVYQLKwzbYlqR-Xjh3rTR6y12Z?usp=drive_link" target="_blank" rel="noopener noreferrer">
-        <span style="color: var(--amber);">&#9679;</span> Google Drive
-      </a>
-      <a class="quick-pill" href="https://youtu.be/6KIeMvSZ83c?si=LyxSx8RtM2FngjzP" target="_blank" rel="noopener noreferrer">
-        <span style="color: var(--red);">&#9679;</span> Video YouTube
-      </a>
-    </div>
-    Estación Clasificadora SCARA &bull; Dillan Aldás (Ingeniería Mecatrónica — ESPE) &bull; HMI Web Serial Unidireccional (RX Only)
-  </footer>
-
-  <!-- ==================== LÓGICA JAVASCRIPT (WEB SERIAL RX-ONLY + GEMELO DIGITAL) ==================== -->
+  <!-- ==================== LÓGICA JAVASCRIPT (WEB SERIAL RX-ONLY + ESPEJO MQTT WSS + GEMELO DIGITAL) ==================== -->
   <script>
     (function () {
       'use strict';
@@ -1249,7 +1250,52 @@
         EMPUJE_ACTIVO: 180,
         VEL_BASE_MS: 35,
         VEL_GARRA_MS: 28,
-        VEL_EMPUJE_MS: 18
+        VEL_EMPUJE_MS: 18,
+        // Configuración MQTT sobre WSS (Failover automático)
+        MQTT_BROKERS: [
+          { name: 'EMQX WSS', url: 'wss://broker.emqx.io:8084/mqtt' },
+          { name: 'HiveMQ WSS', url: 'wss://broker.hivemq.com:8884/mqtt' }
+        ],
+        TOPIC_LIVE: 'espe/scara/dillan-aldas/v1/live',
+        TOPIC_STATUS: 'espe/scara/dillan-aldas/v1/status',
+        HEARTBEAT_MS: 6000,
+        STALE_MS: 18000
+      };
+
+      const state = {
+        fsm: 'ESPERA',
+        nivel: 8.5,
+        temp: 32.4,
+        hum: 70,
+        colorLabel: 'ROJO',
+        rNorm: 0.67,
+        gNorm: 0.17,
+        bNorm: 0.14,
+        rgbc: [1200, 300, 250, 1800],
+        angBase: 0,
+        angGarra: 20,
+        angEmpuje: 0,
+        cupAngle: 0,
+        cupRadius: 140,
+        cupAttached: false,
+        activeStep: 0,
+        animToken: 0, // Token para cancelar/congelar animaciones al milisegundo
+        counters: { total: 0, rojo: 0, verde: 0, azul: 0, alarma: 0 },
+        history: [],
+        // Web Serial (ESTRÍCTAMENTE SOLO LECTURA - port.readable)
+        connected: false,
+        port: null,
+        reader: null,
+        readableClosed: null,
+        // Retransmisión Espejo MQTT WSS
+        mqttClient: null,
+        mqttConnected: false,
+        brokerIndex: 0,
+        pcOnline: false,
+        lastHeartbeatTs: 0,
+        lastPublishedLine: '',
+        heartbeatTimer: null,
+        forceLocalDemo: false
       };
 
       const state = {
@@ -1464,7 +1510,7 @@
           <tr>
             <td>${r.num}</td>
             <td>${r.hora}</td>
-            <td style="color:${r.origen === 'USB' ? '#6ee7b7' : '#7dd3fc'};font-weight:700;">${r.origen}</td>
+            <td style="color:${r.origen === 'USB' ? '#6ee7b7' : r.origen === 'ESPEJO NFC' ? '#38bdf8' : '#94a3b8'};font-weight:700;">${r.origen}</td>
             <td>${r.nivel}</td>
             <td>${r.temp}</td>
             <td>${r.hum}</td>
@@ -1788,13 +1834,266 @@
       }
 
       // -------------------- PARSER PROTOCOLO EXACTO DEL ARDUINO --------------------
-      function parseSerialLine(line) {
-        logConsole(line, '#7dd3fc');
+      function parseSerialLine(line, origen = 'USB') {
+        logConsole(origen === 'ESPEJO NFC' ? `[ESPEJO NFC] ${line}` : line, origen === 'ESPEJO NFC' ? '#38bdf8' : '#7dd3fc');
+
+        // Si somos PC con USB conectado, retransmitir en vivo a celulares NFC
+        if (origen === 'USB' && state.connected) {
+          publishLiveEvent(line);
+        }
 
         if (/^===\s*ESTACION SCARA INICIADA/i.test(line)) {
           resetToEspera();
           return;
         }
+
+        const mId = line.match(/ID detectado en 0x29:\s*(0x[0-9A-Fa-f]+)/i);
+        if (mId) {
+          $('tcsIdVal').textContent = mId[1];
+          logConsole(`[DIAGNÓSTICO] TCS34725 detectado con ID ${mId[1]}`, '#6ee7b7');
+          return;
+        }
+
+        if (/ERROR:\s*No se detecto el TCS34725/i.test(line)) {
+          state.animToken++;
+          setLCD('ERROR TCS34725!', 'Revisar A4 / A5');
+          setRGB('#ef4444', 'ROJO (ERROR I2C)', '#fca5a5');
+          showNotice('El Arduino reportó ERROR TCS34725! Revisa las conexiones A4, A5 y 3.3V.', true);
+          return;
+        }
+
+        if (/Resultado:\s*COLOR INCORRECTO/i.test(line)) {
+          triggerColorIncorrecto(origen);
+          return;
+        }
+
+        if (/EVENTO:\s*PARO DE EMERGENCIA MANUAL ACTIVADO/i.test(line)) {
+          triggerManualStop(origen);
+          return;
+        }
+
+        if (/EVENTO:\s*REARMANDO ESTACION A ORIGEN/i.test(line)) {
+          triggerRearmFromFrozen();
+          return;
+        }
+
+        // Telemetría: Nivel: 8.5 cm | Temp: 32.4 C | Hum: 70 % | RGBC: 1200,300,250,1800 | Norm: 0.67,0.17,0.14
+        const mN = line.match(/Nivel:\s*([\d.]+)/i);
+        const mT = line.match(/Temp:\s*([\d.]+)/i);
+        const mH = line.match(/Hum:\s*([\d.]+)/i);
+        const mRGBC = line.match(/RGBC:\s*(\d+),(\d+),(\d+),(\d+)/i);
+        const mNorm = line.match(/Norm:\s*([\d.]+),([\d.]+),([\d.]+)/i);
+
+        if (mN && mT && mH) {
+          state.nivel = parseFloat(mN[1]);
+          state.temp  = parseFloat(mT[1]);
+          state.hum   = parseFloat(mH[1]);
+          if (mRGBC) {
+            state.rgbc = [
+              parseInt(mRGBC[1], 10),
+              parseInt(mRGBC[2], 10),
+              parseInt(mRGBC[3], 10),
+              parseInt(mRGBC[4], 10)
+            ];
+          }
+          if (mNorm) {
+            state.rNorm = parseFloat(mNorm[1]);
+            state.gNorm = parseFloat(mNorm[2]);
+            state.bNorm = parseFloat(mNorm[3]);
+          }
+          updateTelemetryUI();
+          runClassificationCycle(origen);
+        }
+      }
+
+      // -------------------- SINCRONIZACIÓN DE ESTADO UI (USB / ESPEJO NFC / DEMO) --------------------
+      function refreshConnectionUI() {
+        const badge = $('connBadge');
+        const txt = $('connText');
+        const btn = $('btnConnectUsb');
+        const btnTxt = $('btnConnectText');
+        const lockBanner = $('usbLockBanner');
+        const lockText = $('usbLockText');
+        const toggleBtn = $('btnToggleObserverMode');
+        const presetBtns = document.querySelectorAll('#localPresetsGrid .preset-btn');
+
+        const mirrorLive = !state.connected && state.pcOnline && !state.forceLocalDemo;
+
+        if (state.connected) {
+          badge.className = 'badge badge-live';
+          txt.textContent = 'EN VIVO USB · SOLO LECTURA (RX)';
+          btn.className = 'btn btn-danger';
+          btnTxt.textContent = 'Desconectar USB';
+          lockBanner.classList.add('show');
+          lockText.textContent = 'Estación física al mando (USB) — Modo observación unidireccional: ningún clic en este HMI envía comandos al Arduino.';
+          toggleBtn.style.display = 'none';
+          presetBtns.forEach((b) => { b.disabled = true; });
+        } else if (mirrorLive) {
+          badge.className = 'badge badge-mirror';
+          txt.textContent = '📡 EN VIVO DESDE PC (ESPEJO NFC · SOLO LECTURA)';
+          btn.className = 'btn btn-primary';
+          btnTxt.textContent = 'Conectar Arduino USB';
+          lockBanner.classList.add('show');
+          lockText.textContent = 'Observando en vivo desde la PC (Espejo NFC) — Solo lectura sincronizada en tiempo real.';
+          toggleBtn.style.display = 'inline-flex';
+          toggleBtn.textContent = 'Cambiar a Simulador Local';
+          presetBtns.forEach((b) => { b.disabled = true; });
+        } else {
+          badge.className = 'badge badge-demo';
+          txt.textContent = 'MODO DEMO / FICHA NFC (LOCAL)';
+          btn.className = 'btn btn-primary';
+          btnTxt.textContent = 'Conectar Arduino USB';
+          lockBanner.classList.remove('show');
+          toggleBtn.style.display = state.pcOnline ? 'inline-flex' : 'none';
+          toggleBtn.textContent = 'Volver a Espejo En Vivo';
+          presetBtns.forEach((b) => { b.disabled = false; });
+        }
+
+        // Actualizar indicador MQTT/Nube
+        const mqttBadge = $('mqttBadge');
+        const mqttText = $('mqttText');
+        if (state.mqttConnected) {
+          mqttBadge.className = 'badge badge-mqtt-ok';
+          mqttText.textContent = state.connected
+            ? '📡 Transmitiendo en vivo a NFC/Móviles'
+            : (state.pcOnline ? '☁️ Nube WSS: PC En Línea' : '☁️ Nube WSS: Lista');
+        } else {
+          mqttBadge.className = 'badge badge-mqtt-off';
+          mqttText.textContent = 'Nube WSS: Sin conexión (Offline)';
+        }
+
+        // Diagnóstico en pestaña Ficha Técnica
+        $('specRoleVal').textContent = state.connected ? 'EMISOR PC (USB → WSS)' : 'OBSERVADOR NFC (SOLO LECTURA)';
+        $('specPcOnlineVal').textContent = state.connected ? 'ESTA PC (ACTIVA)' : (state.pcOnline ? 'EN LÍNEA' : 'Sin señal');
+        $('specPcOnlineVal').style.color = (state.connected || state.pcOnline) ? '#6ee7b7' : 'var(--text-muted)';
+      }
+
+      // -------------------- CLIENTE MQTT SOBRE WSS (ESPEJO EN VIVO) --------------------
+      function publishStatus(isOnline) {
+        if (!state.mqttClient || !state.mqttConnected) return;
+        const payload = JSON.stringify({
+          online: isOnline,
+          ts: Date.now(),
+          lastPayload: state.lastPublishedLine || ''
+        });
+        try {
+          state.mqttClient.publish(CFG.TOPIC_STATUS, payload, { retain: true, qos: 0 });
+        } catch (_) {}
+      }
+
+      function publishLiveEvent(line) {
+        state.lastPublishedLine = line;
+        if (!state.mqttClient || !state.mqttConnected) return;
+        const payload = JSON.stringify({ line, ts: Date.now() });
+        try {
+          state.mqttClient.publish(CFG.TOPIC_LIVE, payload, { retain: false, qos: 0 });
+          publishStatus(true);
+        } catch (_) {}
+      }
+
+      function startHeartbeat() {
+        stopHeartbeat();
+        publishStatus(true);
+        state.heartbeatTimer = setInterval(() => {
+          if (state.connected) publishStatus(true);
+        }, CFG.HEARTBEAT_MS);
+      }
+
+      function stopHeartbeat() {
+        if (state.heartbeatTimer) {
+          clearInterval(state.heartbeatTimer);
+          state.heartbeatTimer = null;
+        }
+      }
+
+      function initMqttMirror() {
+        if (typeof mqtt === 'undefined') {
+          $('specBrokerVal').textContent = 'Offline (Modo local)';
+          logConsole('[MQTT] Sin conexión a CDN MQTT. Operando en modo local/USB.', '#94a3b8');
+          refreshConnectionUI();
+          return;
+        }
+
+        const broker = CFG.MQTT_BROKERS[state.brokerIndex];
+        $('specBrokerVal').textContent = `Conectando a ${broker.name}...`;
+
+        try {
+          const client = mqtt.connect(broker.url, {
+            clientId: `scara_hmi_${Math.random().toString(16).slice(2, 10)}`,
+            clean: true,
+            connectTimeout: 6000,
+            reconnectPeriod: 5000
+          });
+          state.mqttClient = client;
+
+          client.on('connect', () => {
+            state.mqttConnected = true;
+            $('specBrokerVal').textContent = `${broker.name} (Conectado)`;
+            logConsole(`[MQTT WSS] Conectado a ${broker.name}.`, '#6ee7b7');
+            client.subscribe([CFG.TOPIC_STATUS, CFG.TOPIC_LIVE]);
+            if (state.connected) startHeartbeat();
+            refreshConnectionUI();
+          });
+
+          client.on('message', (topic, message) => {
+            // Si esta PC es la emisora USB, ignora sus propios mensajes rebotados
+            if (state.connected) return;
+            try {
+              const data = JSON.parse(message.toString());
+              if (topic === CFG.TOPIC_STATUS) {
+                const fresh = data.online === true && (Date.now() - (data.ts || 0) < CFG.STALE_MS);
+                state.pcOnline = fresh;
+                if (fresh) state.lastHeartbeatTs = Date.now();
+                refreshConnectionUI();
+              } else if (topic === CFG.TOPIC_LIVE) {
+                state.pcOnline = true;
+                state.lastHeartbeatTs = Date.now();
+                refreshConnectionUI();
+                if (!state.forceLocalDemo && data.line) {
+                  parseSerialLine(data.line, 'ESPEJO NFC');
+                }
+              }
+            } catch (_) {}
+          });
+
+          client.on('error', () => {
+            if (!state.mqttConnected && state.brokerIndex < CFG.MQTT_BROKERS.length - 1) {
+              client.end(true);
+              state.brokerIndex++;
+              initMqttMirror();
+            }
+          });
+
+          client.on('close', () => {
+            state.mqttConnected = false;
+            refreshConnectionUI();
+          });
+        } catch (_) {
+          state.mqttConnected = false;
+          refreshConnectionUI();
+        }
+      }
+
+      // Vigía de latido: si pasan >18s sin señal de la PC, regresa a Modo Demo Local
+      setInterval(() => {
+        if (!state.connected && state.pcOnline && (Date.now() - state.lastHeartbeatTs > CFG.STALE_MS)) {
+          state.pcOnline = false;
+          refreshConnectionUI();
+        }
+      }, 4000);
+
+      // -------------------- WEB SERIAL API (ESTRÍCTAMENTE SOLO LECTURA RX) --------------------
+      function setUsbUiState(isLive) {
+        state.connected = isLive;
+        if (isLive) {
+          state.forceLocalDemo = false;
+          startHeartbeat();
+        } else {
+          stopHeartbeat();
+          publishStatus(false);
+        }
+        refreshConnectionUI();
+      }
 
         const mId = line.match(/ID detectado en 0x29:\s*(0x[0-9A-Fa-f]+)/i);
         if (mId) {
@@ -1938,7 +2237,7 @@
               buffer = lines.pop();
               for (const raw of lines) {
                 const clean = raw.trim();
-                if (clean) parseSerialLine(clean);
+                if (clean) parseSerialLine(clean, 'USB');
               }
             }
           }
@@ -1968,7 +2267,7 @@
 
       document.querySelectorAll('#localPresetsGrid .preset-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
-          if (state.connected) return; // Bloqueo estricto en modo USB en vivo
+          if (state.connected || (state.pcOnline && !state.forceLocalDemo)) return; // Bloqueo estricto en modo USB o Espejo NFC
           const key = btn.dataset.preset;
 
           if (key === 'paro_manual') {
@@ -2000,9 +2299,16 @@
       // -------------------- EVENTOS UI GENERALES --------------------
       $('btnConnectUsb').addEventListener('click', connectUsb);
 
-      $('btnClearConsole').addEventListener('click', () => {
-        $('serialConsole').innerHTML = '';
-        logConsole('[SISTEMA] Consola RX limpiada.', '#94a3b8');
+      $('btnToggleObserverMode').addEventListener('click', () => {
+        state.forceLocalDemo = !state.forceLocalDemo;
+        refreshConnectionUI();
+      });
+
+      window.addEventListener('beforeunload', () => {
+        if (state.connected) {
+          stopHeartbeat();
+          publishStatus(false);
+        }
       });
 
       $('btnClearHistory').addEventListener('click', () => {
@@ -2024,14 +2330,16 @@
       // Adaptación automática para celulares (NFC) o navegadores sin Web Serial
       if (!('serial' in navigator)) {
         $('btnConnectUsb').style.display = 'none';
-        showNotice('Modo Demo / Ficha NFC activo (simulación local). Para observación en vivo por USB, abre esta página en Chrome o Edge desde tu computadora.');
+        showNotice('Modo Observador NFC activo. Si la PC está transmitiendo por USB, verás los datos en vivo automáticamente; si no, puedes usar el simulador local.');
       }
 
       // Inicialización
-      logConsole('=== HMI ESTACION SCARA INICIADO (UNIDIRECCIONAL · SOLO LECTURA RX) ===', '#38bdf8');
+      logConsole('=== HMI ESTACION SCARA INICIADO (UNIDIRECCIONAL · USB RX + ESPEJO MQTT WSS) ===', '#38bdf8');
       updateTelemetryUI();
       updateCountersUI();
       renderSCARA();
+      refreshConnectionUI();
+      initMqttMirror();
     })();
   </script>
 </body>
