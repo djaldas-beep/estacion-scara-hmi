@@ -1227,6 +1227,49 @@
               <div>
                 <div style="font-size: 0.82rem; font-weight: 700;">Simulación en Wokwi</div>
                 <div class="card-sub">Circuito virtual + Custom Chip TCS34725</div>
+              </div>
+              <span class="mono" style="color: var(--sky); font-weight: 700;">Abrir &rarr;</span>
+            </a>
+            <a class="doc-link" href="https://drive.google.com/file/d/1NL3ResL1Pt0bYl6rEcaUiujpaJtVnTKY/view?usp=sharing" target="_blank" rel="noopener noreferrer">
+              <div>
+                <div style="font-size: 0.82rem; font-weight: 700;">Informe Técnico (PDF)</div>
+                <div class="card-sub">Memoria de cálculo, diseño CAD y resultados</div>
+              </div>
+              <span class="mono" style="color: var(--sky); font-weight: 700;">Abrir &rarr;</span>
+            </a>
+            <a class="doc-link" href="https://drive.google.com/drive/folders/1pWS9rbKVYQLKwzbYlqR-Xjh3rTR6y12Z?usp=drive_link" target="_blank" rel="noopener noreferrer">
+              <div>
+                <div style="font-size: 0.82rem; font-weight: 700;">Carpeta Google Drive</div>
+                <div class="card-sub">Planos Fusion 360, STL, código Arduino y anexos</div>
+              </div>
+              <span class="mono" style="color: var(--sky); font-weight: 700;">Abrir &rarr;</span>
+            </a>
+            <a class="doc-link" href="https://youtu.be/6KIeMvSZ83c?si=LyxSx8RtM2FngjzP" target="_blank" rel="noopener noreferrer">
+              <div>
+                <div style="font-size: 0.82rem; font-weight: 700;">Video Demostrativo (YouTube)</div>
+                <div class="card-sub">Pruebas físicas, paro de emergencia y HMI en vivo</div>
+              </div>
+              <span class="mono" style="color: var(--sky); font-weight: 700;">Abrir &rarr;</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== PIE DE PÁGINA & ACCESOS RÁPIDOS NFC ==================== -->
+  <footer>
+    <div class="container">
+      <div class="footer-quick-links">
+        <a class="quick-pill" href="https://wokwi.com/projects/482944703880384513" target="_blank" rel="noopener noreferrer">Simulación Wokwi</a>
+        <a class="quick-pill" href="https://drive.google.com/file/d/1NL3ResL1Pt0bYl6rEcaUiujpaJtVnTKY/view?usp=sharing" target="_blank" rel="noopener noreferrer">Informe PDF</a>
+        <a class="quick-pill" href="https://drive.google.com/drive/folders/1pWS9rbKVYQLKwzbYlqR-Xjh3rTR6y12Z?usp=drive_link" target="_blank" rel="noopener noreferrer">Carpeta Drive</a>
+        <a class="quick-pill" href="https://youtu.be/6KIeMvSZ83c?si=LyxSx8RtM2FngjzP" target="_blank" rel="noopener noreferrer">Video YouTube</a>
+      </div>
+      <div>Estación Clasificadora SCARA &bull; Dillan Aldás &bull; Ingeniería Mecatrónica (ESPE) &bull; HMI Web Serial RX + Espejo NFC</div>
+    </div>
+  </footer>
+
   <!-- Librería ligera MQTT sobre WSS (con manejo seguro offline) -->
   <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 
@@ -1296,33 +1339,6 @@
         lastPublishedLine: '',
         heartbeatTimer: null,
         forceLocalDemo: false
-      };
-
-      const state = {
-        fsm: 'ESPERA',
-        nivel: 8.5,
-        temp: 32.4,
-        hum: 70,
-        colorLabel: 'ROJO',
-        rNorm: 0.67,
-        gNorm: 0.17,
-        bNorm: 0.14,
-        rgbc: [1200, 300, 250, 1800],
-        angBase: 0,
-        angGarra: 20,
-        angEmpuje: 0,
-        cupAngle: 0,
-        cupRadius: 140,
-        cupAttached: false,
-        activeStep: 0,
-        animToken: 0, // Token para cancelar/congelar animaciones al milisegundo
-        counters: { total: 0, rojo: 0, verde: 0, azul: 0, alarma: 0 },
-        history: [],
-        // Web Serial (ESTRÍCTAMENTE SOLO LECTURA - port.readable)
-        connected: false,
-        port: null,
-        reader: null,
-        readableClosed: null
       };
 
       const $ = (id) => document.getElementById(id);
@@ -2095,92 +2111,6 @@
         refreshConnectionUI();
       }
 
-        const mId = line.match(/ID detectado en 0x29:\s*(0x[0-9A-Fa-f]+)/i);
-        if (mId) {
-          $('tcsIdVal').textContent = mId[1];
-          logConsole(`[DIAGNÓSTICO] TCS34725 detectado con ID ${mId[1]}`, '#6ee7b7');
-          return;
-        }
-
-        if (/ERROR:\s*No se detecto el TCS34725/i.test(line)) {
-          state.animToken++;
-          setLCD('ERROR TCS34725!', 'Revisar A4 / A5');
-          setRGB('#ef4444', 'ROJO (ERROR I2C)', '#fca5a5');
-          showNotice('El Arduino reportó ERROR TCS34725! Revisa las conexiones A4, A5 y 3.3V.', true);
-          return;
-        }
-
-        if (/Resultado:\s*COLOR INCORRECTO/i.test(line)) {
-          triggerColorIncorrecto('USB');
-          return;
-        }
-
-        if (/EVENTO:\s*PARO DE EMERGENCIA MANUAL ACTIVADO/i.test(line)) {
-          triggerManualStop('USB');
-          return;
-        }
-
-        if (/EVENTO:\s*REARMANDO ESTACION A ORIGEN/i.test(line)) {
-          triggerRearmFromFrozen();
-          return;
-        }
-
-        // Telemetría: Nivel: 8.5 cm | Temp: 32.4 C | Hum: 70 % | RGBC: 1200,300,250,1800 | Norm: 0.67,0.17,0.14
-        const mN = line.match(/Nivel:\s*([\d.]+)/i);
-        const mT = line.match(/Temp:\s*([\d.]+)/i);
-        const mH = line.match(/Hum:\s*([\d.]+)/i);
-        const mRGBC = line.match(/RGBC:\s*(\d+),(\d+),(\d+),(\d+)/i);
-        const mNorm = line.match(/Norm:\s*([\d.]+),([\d.]+),([\d.]+)/i);
-
-        if (mN && mT && mH) {
-          state.nivel = parseFloat(mN[1]);
-          state.temp  = parseFloat(mT[1]);
-          state.hum   = parseFloat(mH[1]);
-          if (mRGBC) {
-            state.rgbc = [
-              parseInt(mRGBC[1], 10),
-              parseInt(mRGBC[2], 10),
-              parseInt(mRGBC[3], 10),
-              parseInt(mRGBC[4], 10)
-            ];
-          }
-          if (mNorm) {
-            state.rNorm = parseFloat(mNorm[1]);
-            state.gNorm = parseFloat(mNorm[2]);
-            state.bNorm = parseFloat(mNorm[3]);
-          }
-          updateTelemetryUI();
-          runClassificationCycle('USB');
-        }
-      }
-
-      // -------------------- WEB SERIAL API (ESTRÍCTAMENTE SOLO LECTURA RX) --------------------
-      function setUsbUiState(isLive) {
-        state.connected = isLive;
-        const badge = $('connBadge');
-        const txt = $('connText');
-        const btn = $('btnConnectUsb');
-        const btnTxt = $('btnConnectText');
-        const lockBanner = $('usbLockBanner');
-        const presetBtns = document.querySelectorAll('#localPresetsGrid .preset-btn');
-
-        if (isLive) {
-          badge.className = 'badge badge-live';
-          txt.textContent = 'EN VIVO · SOLO LECTURA (RX)';
-          btn.className = 'btn btn-danger';
-          btnTxt.textContent = 'Desconectar USB';
-          lockBanner.classList.add('show');
-          presetBtns.forEach((b) => { b.disabled = true; });
-        } else {
-          badge.className = 'badge badge-demo';
-          txt.textContent = 'MODO DEMO / FICHA NFC (LOCAL)';
-          btn.className = 'btn btn-primary';
-          btnTxt.textContent = 'Conectar Arduino USB';
-          lockBanner.classList.remove('show');
-          presetBtns.forEach((b) => { b.disabled = false; });
-        }
-      }
-
       async function disconnectUsb() {
         try {
           if (state.reader) {
@@ -2316,6 +2246,10 @@
         state.counters = { total: 0, rojo: 0, verde: 0, azul: 0, alarma: 0 };
         updateCountersUI();
         renderHistoryTable();
+      });
+
+      $('btnClearConsole').addEventListener('click', () => {
+        $('serialConsole').innerHTML = '';
       });
 
       document.querySelectorAll('.tab-btn').forEach((btn) => {
