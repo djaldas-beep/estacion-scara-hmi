@@ -1733,6 +1733,8 @@
           updateCountersUI();
           addHistoryRow(origen, 'ALARMA DERRAME', 0);
           return;
+        }
+
         // 2. Validación de color real (Rojo / Verde / Azul con soporte para Azul oscuro)
         const c = state.rgbc[3] || 0;
         const esRojo  = (c >= CFG.CLEAR_MIN) && ((state.rNorm - state.gNorm) >= CFG.MARGEN_COLOR) && ((state.rNorm - state.bNorm) >= CFG.MARGEN_COLOR);
